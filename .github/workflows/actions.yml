@@ -5,16 +5,33 @@ on:
     paths-ignore:
       - "k8s-manifests/**"
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
   packages: write
 
 jobs:
   build:
-    runs-on: ci-krz-tech-portfolio
+    runs-on: ubuntu-latest
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Vite+
+        uses: voidzero-dev/setup-vp@v1.22.0
+        with:
+          run-install: |
+            args: ["--frozen-lockfile"]
+          cache: true
+          cache-dependency-path: pnpm-lock.yaml
+
+      - name: Build site
+        run: vp build
 
       - name: Login to GitHub Container Registry
         run: |
@@ -22,8 +39,9 @@ jobs:
 
       - name: Build Docker image
         run: |
-          docker build -t ghcr.io/${{ github.repository }}:${{ github.sha }} .
-          docker build -t ghcr.io/${{ github.repository }}:latest .
+          docker build \
+            -t ghcr.io/${{ github.repository }}:${{ github.sha }} \
+            -t ghcr.io/${{ github.repository }}:latest .
 
       - name: Push Docker image
         run: |
