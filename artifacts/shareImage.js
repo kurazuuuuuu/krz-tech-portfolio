@@ -98,51 +98,89 @@ export async function renderIndexShareImage(root) {
   );
 }
 
-export async function renderEntryShareImage(
-  root,
-  { title, slug, date, extension, category, author },
-) {
-  const typesetter = await getTypesetter(root);
-  const theme = category === "html" ? THEMES.dark : THEMES.light;
-  const left = CARD.x + CARD.padding;
-  const right = CARD.x + CARD.width - CARD.padding;
-  const bottom = CARD.y + CARD.height - CARD.padding;
+function titlePaths(typesetter, { title, slug }, { x, y, width, steps, fill }) {
   const { size, lines } = typesetter.fit(
     typesetter.supported(title) || typesetter.supported(slug) || "Artifacts",
-    { steps: TITLE_STEPS, width: right - left },
+    { steps, width },
   );
   const lineHeight = size * 1.28;
-  const titlePaths = lines.map((line, index) =>
-    typesetter.textPath(line, {
-      x: left,
-      y: CARD.y + CARD.padding + size * 0.88 + index * lineHeight,
-      size,
-      fill: theme.title,
-    }),
-  );
+  return lines
+    .map((line, index) =>
+      typesetter.textPath(line, { x, y: y + size * 0.88 + index * lineHeight, size, fill }),
+    )
+    .join("");
+}
+
+function entryMeta(
+  typesetter,
+  { date, extension, author },
+  theme,
+  { left, right, bottom, dateSize },
+) {
   const extensionLabel = `.${extension.slice(0, 12)}`;
   const extensionWidth = typesetter.dotsWidth(extensionLabel) * EXTENSION_PITCH;
   const dateText = date.replaceAll("-", ".");
-  const frame = `x="${CARD.x}" y="${CARD.y}" width="${CARD.width}" height="${CARD.height}" rx="30"`;
+  return `${dotGroup(typesetter.dots(extensionLabel), { x: left, y: bottom, pitch: EXTENSION_PITCH, fill: theme.extension })}
+${authorPill(typesetter, author, { x: left + extensionWidth + 24, baseline: bottom, color: theme.title })}
+${typesetter.textPath(dateText, { x: right - typesetter.measure(dateText, dateSize), y: bottom, size: dateSize, fill: theme.date })}`;
+}
+
+function card({ x, y, width, height }, theme) {
+  const frame = `x="${x}" y="${y}" width="${width}" height="${height}" rx="30"`;
+  return `<rect ${frame} fill="${COLORS.primary}" stroke="${COLORS.primary}" stroke-width="5" transform="translate(14 14)"/>
+<rect ${frame} fill="${theme.background}" stroke="${COLORS.ink}" stroke-width="5"/>`;
+}
+
+const themeOf = (entry) => (entry.category === "html" ? THEMES.dark : THEMES.light);
+
+export async function renderEntryShareImage(root, entry) {
+  const typesetter = await getTypesetter(root);
+  const theme = themeOf(entry);
+  const left = CARD.x + CARD.padding;
+  const right = CARD.x + CARD.width - CARD.padding;
+  const bottom = CARD.y + CARD.height - CARD.padding;
   return toPng(
     canvas(
       { left: 500, right: 330 },
       `${logo(typesetter, { x: CARD.x, y: 44, pitch: 7.4 })}
-<rect ${frame} fill="${COLORS.primary}" stroke="${COLORS.primary}" stroke-width="5" transform="translate(14 14)"/>
-<rect ${frame} fill="${theme.background}" stroke="${COLORS.ink}" stroke-width="5"/>
-${titlePaths.join("")}
-${dotGroup(typesetter.dots(extensionLabel), { x: left, y: bottom, pitch: EXTENSION_PITCH, fill: theme.extension })}
-${authorPill(typesetter, author, { x: left + extensionWidth + 24, baseline: bottom, color: theme.title })}
-${typesetter.textPath(dateText, { x: right - typesetter.measure(dateText, 36), y: bottom, size: 36, fill: theme.date })}`,
+${card(CARD, theme)}
+${titlePaths(typesetter, entry, { x: left, y: CARD.y + CARD.padding, width: right - left, steps: TITLE_STEPS, fill: theme.title })}
+${entryMeta(typesetter, entry, theme, { left, right, bottom, dateSize: 36 })}`,
     ),
   );
 }
 
-export async function renderPhotoShareImage(path) {
-  return sharp(path)
+const PHOTO_CARD = { x: 64, y: 380, width: 1060, height: 200, padding: 40 };
+const PHOTO_TITLE_STEPS = [
+  { size: 52, maxLines: 1 },
+  { size: 44, maxLines: 1 },
+  { size: 38, maxLines: 2 },
+];
+const PHOTO_BADGE = { x: 40, y: 36, width: 300, height: 126 };
+
+function photoOverlay(typesetter, entry) {
+  const theme = themeOf(entry);
+  const { x, y, width, height, padding } = PHOTO_CARD;
+  const badge = PHOTO_BADGE;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${HEIGHT}">
+<rect width="100%" height="100%" fill="none" stroke="${COLORS.primary}" stroke-width="24"/>
+<rect x="${badge.x}" y="${badge.y}" width="${badge.width}" height="${badge.height}" rx="24" fill="${COLORS.surface}" stroke="${COLORS.ink}" stroke-width="5"/>
+${logo(typesetter, { x: badge.x + 24, y: badge.y + 20, pitch: 4.6 })}
+${card(PHOTO_CARD, theme)}
+${titlePaths(typesetter, entry, { x: x + padding, y: y + 30, width: width - padding * 2, steps: PHOTO_TITLE_STEPS, fill: theme.title })}
+${entryMeta(typesetter, entry, theme, { left: x + padding, right: x + width - padding, bottom: y + height - 30, dateSize: 30 })}
+</svg>`;
+}
+
+export async function renderPhotoShareImage(root, path, entry) {
+  const typesetter = await getTypesetter(root);
+  const photo = await sharp(path)
     .autoOrient()
     .resize(WIDTH, HEIGHT, { fit: "cover" })
     .flatten({ background: COLORS.surface })
+    .toBuffer();
+  return sharp(photo)
+    .composite([{ input: Buffer.from(photoOverlay(typesetter, entry)) }])
     .jpeg({ quality: 82 })
     .toBuffer();
 }

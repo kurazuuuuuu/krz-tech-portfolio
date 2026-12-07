@@ -268,6 +268,34 @@ describe("generateSite", () => {
       'property="og:image" content="https://artifacts.krz-tech.net/_og/t0.png"',
     );
   });
+  it("サムネイルがあれば、写真にタイトルを重ねたシェア画像を作る", async () => {
+    const photo = await sharp({
+      create: { width: 40, height: 90, channels: 3, background: "#f00" },
+    })
+      .png()
+      .toBuffer();
+    const titles = ["あ", "長い「タイトル」、".repeat(40), "a & <b>"];
+    for (const [index, title] of titles.entries()) {
+      await put(`2026-01-01-p${index}/index.md`, `${MD_HUMAN}# ${title}`);
+      await put(`2026-01-01-p${index}/thumbnail.png`, photo);
+    }
+    await put("2026-01-02-h/index.html", `${HTML_HUMAN}<meta property="og:image" content="c.png">`);
+    await put("2026-01-02-h/c.png", photo);
+    const files = await generate();
+    for (const slug of [...titles.map((_, index) => `p${index}`), "h"]) {
+      const image = await files.get(`_og/${slug}.jpg`)();
+      expect(await sharp(image).metadata(), slug).toMatchObject({
+        format: "jpeg",
+        width: 1200,
+        height: 630,
+      });
+      const { data } = await sharp(image)
+        .extract({ left: 600, top: 470, width: 1, height: 1 })
+        .raw()
+        .toBuffer({ resolveWithObject: true });
+      expect([...data], `${slug}: タイトルカードが写真に重なる`).not.toEqual([255, 0, 0]);
+    }
+  });
   it("HTMLに足りないOGPだけを補う", async () => {
     await put("2026-01-01-a.html", `${HTML_HUMAN}<title>"A"</title>`);
     await put(
