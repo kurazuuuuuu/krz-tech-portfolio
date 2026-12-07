@@ -74,6 +74,16 @@ async function fromImage(path, render) {
   }
 }
 
+async function describe(entry) {
+  try {
+    return await describeEntry(entry);
+  } catch (cause) {
+    throw new Error(`artifacts: 読めません: ${entry.date}-${entry.slug}: ${cause.message}`, {
+      cause,
+    });
+  }
+}
+
 function publishHtml(site, entry) {
   const { source, backButton, backOffset } = entry;
   if (!backButton) return source;
@@ -86,7 +96,7 @@ function publishHtml(site, entry) {
 }
 
 export async function generateSite({ root, content, includeDrafts }) {
-  const described = await Promise.all((await collectEntries(content)).map(describeEntry));
+  const described = await Promise.all((await collectEntries(content)).map(describe));
   const entries = described.filter((entry) => includeDrafts || !entry.draft);
   requireAuthors(entries);
   const files = new Map();

@@ -265,7 +265,9 @@ describe("generateSite", () => {
   it.each([
     ["md", "# a"],
     ["md", "---\nauthor: robot\n---\n# a"],
+    ["md", "---\nauthor: @ai\n---\n# a"],
     ["html", "<p>a"],
+    ["html", `<script>const x = '${HTML_HUMAN}'</script>`],
   ])("書き手がなければ止める: %s %j", async (extension, source) => {
     await put(`2026-01-01-a.${extension}`, source);
     await expect(generate()).rejects.toThrow("2026-01-01-a");

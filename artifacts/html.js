@@ -42,7 +42,7 @@ export function parseBackOffset(text = "") {
 export function readHtmlMetadata(html) {
   const meta = {};
   const options = [];
-  const visible = html.replace(/<!--[\s\S]*?-->/g, "");
+  const visible = html.replace(/<!--[\s\S]*?-->|<script\b[\s\S]*?<\/script>/gi, "");
   for (const [tag] of visible.matchAll(/<meta\b(?:"[^"]*"|'[^']*'|[^>"'])*>/gi)) {
     const { name, property, content } = readAttributes(tag);
     if (!content) continue;
