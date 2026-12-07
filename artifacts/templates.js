@@ -5,10 +5,12 @@ import {
   entrySocialTags,
   indexSocialTags,
   markdownPath,
+  modifiedDate,
   ORIGIN,
   pathOf,
   renderSocialTags,
   SITE_NAME,
+  structuredData,
 } from "./social.js";
 
 export const PORTFOLIO = "https://krz-tech.net/";
@@ -190,7 +192,7 @@ function neighbors({ newer, older }) {
 }
 
 const markdownHeadTags = (entry) =>
-  `<link rel="alternate" type="text/markdown" href="${ORIGIN}/${encodePath(markdownPath(entry))}" />`;
+  `<link rel="alternate" type="text/markdown" href="${ORIGIN}/${encodePath(markdownPath(entry))}" />${structuredData(entry)}`;
 
 export function articlePage(site, entry, around) {
   const tags = entry.tags.map(
@@ -255,9 +257,13 @@ ${items.join("\n")}
 }
 
 export function sitemap(entries) {
-  const urls = ["/", ...entries.map(pathOf)].map(
-    (path) => `<url><loc>${ORIGIN}${path}</loc></url>`,
-  );
+  const urls = [
+    `<url><loc>${ORIGIN}/</loc></url>`,
+    ...entries.map(
+      (entry) =>
+        `<url><loc>${ORIGIN}${pathOf(entry)}</loc><lastmod>${modifiedDate(entry)}</lastmod></url>`,
+    ),
+  ];
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.join("\n")}

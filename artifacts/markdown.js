@@ -2,6 +2,7 @@ import MarkdownIt from "markdown-it";
 import Shiki from "@shikijs/markdown-it";
 import { parse as parseYaml } from "yaml";
 import { parseAuthor } from "./author.js";
+import { isCalendarDate } from "./entries.js";
 import { escapeHtml, htmlToText } from "./html.js";
 
 const FRONTMATTER = /^\s*---[ \t]*\r?\n(?:([\s\S]*?)\r?\n)??---[ \t]*(?:\r?\n|$)/;
@@ -81,6 +82,12 @@ function firstImage(tokens) {
   return undefined;
 }
 
+function readUpdated(value) {
+  if (value === undefined || value === null) return null;
+  if (!isCalendarDate(value)) throw new Error(`updated は 2026-12-07 の形にしてください: ${value}`);
+  return value;
+}
+
 async function render(source) {
   const md = await getParser();
   const { data, body } = readFrontmatter(source);
@@ -94,6 +101,7 @@ async function render(source) {
     image: firstImage(tokens),
     tags: [data.tags ?? []].flat().map(String),
     author: parseAuthor(data.author),
+    updated: readUpdated(data.updated),
     draft: ![undefined, null, false].includes(data.draft),
     headings,
     html,

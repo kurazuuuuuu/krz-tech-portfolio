@@ -331,6 +331,32 @@ describe("generateSite", () => {
     expect(index.match(/class="author" data-author="ai"/g)).toHaveLength(2);
     expect(index.match(/data-filter="author"/g)).toHaveLength(2);
   });
+  it("Markdown記事だけ原文を出し、HTMLから案内する", async () => {
+    const source = "---\nauthor: ai\nupdated: 2026-02-03\n---\n# </script>題\n\n[a](b.txt)";
+    await put("2026-01-01-日本/index.md", source);
+    await put("2026-01-01-日本/b.txt", "b");
+    await put("2026-01-02-w.html", `${HTML_HUMAN}<p>w`);
+    const files = await generate();
+    const origin = "https://artifacts.krz-tech.net";
+    const slug = encodeURIComponent("日本");
+    expect(await files.get("日本.md")()).toBe(source.replace("b.txt", `${origin}/${slug}/b.txt`));
+    expect(files.has("w.md")).toBe(false);
+    const html = await files.get("日本/index.html")();
+    expect(html).toContain(`type="text/markdown" href="${origin}/${slug}.md"`);
+    const json = /<script type="application\/ld\+json">(.*?)<\/script>/.exec(html)[1];
+    expect(JSON.parse(json)).toMatchObject({
+      headline: expect.stringContaining("題"),
+      dateModified: "2026-02-03T00:00:00+09:00",
+      author: { "@type": "Organization" },
+    });
+    const sitemap = await files.get("sitemap.xml")();
+    expect(sitemap).toContain("<lastmod>2026-02-03</lastmod>");
+    expect(sitemap).toContain("<lastmod>2026-01-02</lastmod>");
+  });
+  it("updatedが日付でなければ止める", async () => {
+    await put("2026-01-01-a.md", "---\nauthor: ai\nupdated: きのう\n---\n# a");
+    await expect(generate()).rejects.toThrow("updated");
+  });
   it("URLの重複を拒否する", async () => {
     await put("2026-01-01-a.md", `${MD_HUMAN}a`);
     await put("2026-01-02-a.md", `${MD_HUMAN}b`);

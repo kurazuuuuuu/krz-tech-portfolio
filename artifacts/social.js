@@ -9,6 +9,8 @@ export const pathOf = (entry) => `/${encodePath(entry.slug)}/`;
 
 export const markdownPath = (entry) => `${entry.slug}.md`;
 
+export const modifiedDate = (entry) => entry.updated ?? entry.date;
+
 export function shareImagePath(entry) {
   if (entry.thumbnail?.url) return null;
   return `_og/${entry.slug}.${entry.thumbnail ? "jpg" : "png"}`;
@@ -66,6 +68,27 @@ export const entrySocialTags = (entry) => [
   }),
   ["article:published_time", `${entry.date}T00:00:00+09:00`],
 ];
+
+export function structuredData(entry) {
+  const person = { "@type": "Person", name: "くらず", url: "https://krz-tech.net/" };
+  const url = ORIGIN + pathOf(entry);
+  const data = {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    headline: entry.title,
+    description: entry.excerpt || undefined,
+    datePublished: `${entry.date}T00:00:00+09:00`,
+    dateModified: `${modifiedDate(entry)}T00:00:00+09:00`,
+    author:
+      entry.author === "ai" ? { "@type": "Organization", name: SITE_NAME, url: ORIGIN } : person,
+    publisher: person,
+    image: shareImage(entry).url,
+    url,
+    mainEntityOfPage: url,
+    inLanguage: "ja",
+  };
+  return `<script type="application/ld+json">${JSON.stringify(data).replaceAll("<", "\\u003c")}</script>`;
+}
 
 export function missingSocialTags(entry) {
   const written = new Set(entry.metaNames);
