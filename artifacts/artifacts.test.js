@@ -397,13 +397,13 @@ describe("generateSite", () => {
     const files = await generate();
     const a = await files.get("a/index.html")();
     expect(a).toContain(
-      '<span class="updated">更新 <time datetime="2026-02-03">2026.02.03</time></span>',
+      '<span class="updated" title="更新日"><span class="label">UPDATED</span><time datetime="2026-02-03">2026.02.03</time></span>',
     );
     expect(a).toContain('property="article:modified_time" content="2026-02-03T00:00:00+09:00"');
     const b = await files.get("b/index.html")();
-    expect(b).not.toContain('class="updated"');
+    expect(b).not.toContain('title="更新日"');
     const c = await files.get("c/index.html")();
-    expect(c).not.toContain('class="updated"');
+    expect(c).not.toContain('title="更新日"');
     expect(c).not.toContain("article:modified_time");
   });
   it("updatedが公開日より前なら止める", async () => {
