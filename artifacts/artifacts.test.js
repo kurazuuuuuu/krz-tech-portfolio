@@ -8,6 +8,7 @@ import { categorize, parseEntryName } from "./entries.js";
 import { injectAtHeadStart, parseBackOffset, readHtmlMetadata } from "./html.js";
 import { renderCode, renderMarkdown } from "./markdown.js";
 import { generateSite } from "./site.js";
+import { loadTypesetter } from "./typeset.js";
 import { tableOfContents } from "./templates.js";
 
 describe("parseEntryName", () => {
@@ -110,6 +111,25 @@ describe("filter", () => {
   });
 });
 
+it("シェア画像の文字を全部描く", async () => {
+  const typesetter = await loadTypesetter(process.cwd());
+  expect(typesetter.dots("A")).toHaveLength(16);
+  const draw = (value) => typesetter.textPath(value, { x: 0, y: 0, size: 68, fill: "#000" });
+  const glyphs = [..."k8sで模様"].map((char) => draw(char).match(/M/g).length);
+  const total = glyphs.reduce((sum, count) => sum + count, 0);
+  expect(draw("k8sで模様").match(/M/g)).toHaveLength(total);
+  expect(draw("k8sで模様")).not.toMatch(/NaN|undefined/);
+  const { lines } = typesetter.fit("長い題名、".repeat(50), {
+    steps: [{ size: 50, maxLines: 3 }],
+    width: 500,
+  });
+  expect(lines).toHaveLength(3);
+  expect(lines.at(-1).endsWith("…")).toBe(true);
+  expect(typesetter.supported("Vue → React ①★※髙🎉 a～b")).toBe("Vue → React ①★※髙 a〜b");
+  expect(draw("→★髙")).not.toBe(draw("🎉🎉🎉"));
+  for (const line of lines) expect(typesetter.measure(line, 50)).toBeLessThanOrEqual(500);
+});
+
 describe("generateSite", () => {
   let content;
   const put = async (name, body) => {
@@ -155,7 +175,7 @@ describe("generateSite", () => {
     const files = await generate();
     const output = await files.get("a/index.html")();
     expect(output).toContain("back.js");
-    expect(output).toMatch(/^<style>.*back\.js" data-x="0" data-y="0"><\/script>/);
+    expect(output).toMatch(/^<meta .*<style>.*back\.js" data-x="0" data-y="0"><\/script>/);
     expect(output.endsWith(plain)).toBe(true);
     expect(await files.get("b/index.html")()).toBe(optOut);
   });
@@ -181,6 +201,58 @@ describe("generateSite", () => {
     await put("2026-01-01-a/ok.txt", "x");
     const paths = [...(await generate()).keys()].filter((path) => path.startsWith("a/"));
     expect(paths.sort()).toEqual(["a/index.html", "a/ok.txt"]);
+  });
+  it("サムネイルがなければ、どんなタイトルでもシェア画像を作る", async () => {
+    const titles = ["あ", "🎉", "長い「タイトル」、".repeat(40), "W".repeat(300), "a & <b>"];
+    for (const [index, title] of titles.entries()) {
+      await put(`2026-01-01-t${index}.md`, `# ${title}`);
+    }
+    const files = await generate();
+    for (const path of ["_og.png", ...titles.map((_, index) => `_og/t${index}.png`)]) {
+      expect(await sharp(await files.get(path)()).metadata(), path).toMatchObject({
+        format: "png",
+        width: 1200,
+        height: 630,
+      });
+    }
+    expect(await files.get("t0/index.html")()).toContain(
+      'property="og:image" content="https://artifacts.krz-tech.net/_og/t0.png"',
+    );
+  });
+  it("HTMLに足りないOGPだけを補う", async () => {
+    await put("2026-01-01-a.html", '<title>"A"</title>');
+    await put(
+      "2026-01-02-b.html",
+      '<meta property="og:title" content="自作"><meta property="og:image" content="https://example.com/x.png">',
+    );
+    const files = await generate();
+    const bare = await files.get("a/index.html")();
+    expect(bare).toContain('property="og:title" content="&quot;A&quot;"');
+    expect(bare).toContain('content="https://artifacts.krz-tech.net/_og/a.png"');
+    const written = await files.get("b/index.html")();
+    expect(written.match(/og:title/g)).toHaveLength(1);
+    expect(written.match(/og:image/g)).toHaveLength(1);
+    expect(written).toContain("twitter:card");
+    expect(files.has("_og/b.png")).toBe(false);
+  });
+  it("HTMLに書かれたOGPを正しく読み取る", async () => {
+    await put(
+      "2026-01-01-a.html",
+      '<!-- <meta property="og:title" content="消した"> --><title>A &mdash; B</title><meta name="image" property="og:image" content="https://example.com/x.png">',
+    );
+    await put("2026-01-02-b/index.html", '<meta property="og:image" content="cover.png">');
+    await put(
+      "2026-01-02-b/cover.png",
+      await sharp({ create: { width: 8, height: 8, channels: 3, background: "#fff" } })
+        .png()
+        .toBuffer(),
+    );
+    const files = await generate();
+    const a = await files.get("a/index.html")();
+    expect(a).toContain('property="og:title" content="A — B"');
+    expect(a.match(/og:image/g)).toHaveLength(1);
+    const b = await files.get("b/index.html")();
+    expect(b).toMatch(/_og\/b\.jpg.*cover\.png/s);
   });
   it("URLの重複を拒否する", async () => {
     await put("2026-01-01-a.md", "a");

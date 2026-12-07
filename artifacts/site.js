@@ -7,6 +7,17 @@ import { describeEntry } from "./describe.js";
 import { renderFooterLinks } from "./footerLinks.js";
 import { injectAtHeadStart } from "./html.js";
 import {
+  renderEntryShareImage,
+  renderIndexShareImage,
+  renderPhotoShareImage,
+} from "./shareImage.js";
+import {
+  INDEX_SHARE_IMAGE,
+  missingSocialTags,
+  renderSocialTags,
+  shareImagePath,
+} from "./social.js";
+import {
   articlePage,
   feed,
   indexPage,
@@ -46,23 +57,31 @@ async function mermaidFiles(root, directory) {
     .map((name) => [`${directory}/${name}`, () => readFile(join(dist, name))]);
 }
 
-async function renderThumbnail(path) {
+const renderThumbnail = (path) =>
+  sharp(path)
+    .autoOrient()
+    .resize(800, 450, { fit: "cover" })
+    .flatten({ background: "#ffffff" })
+    .webp({ quality: 78 })
+    .toBuffer();
+
+async function fromImage(path, render) {
   try {
-    return await sharp(path)
-      .autoOrient()
-      .resize(800, 450, { fit: "cover" })
-      .flatten({ background: "#ffffff" })
-      .webp({ quality: 78 })
-      .toBuffer();
+    return await render(path);
   } catch (cause) {
     throw new Error(`artifacts: 画像を読めません: ${path}`, { cause });
   }
 }
 
-function htmlWithBackButton(site, { source, backButton, backOffset }) {
+function publishHtml(site, entry) {
+  const { source, backButton, backOffset } = entry;
   if (!backButton) return source;
+  const socialTags = renderSocialTags(missingSocialTags(entry));
   const backScript = `<script src="${site.assets}/back.js" data-x="${backOffset.x}" data-y="${backOffset.y}"></script>`;
-  return injectAtHeadStart(source, FULLSCREEN_MORPH + backScript);
+  return injectAtHeadStart(
+    source,
+    '<meta charset="utf-8" />' + socialTags + FULLSCREEN_MORPH + backScript,
+  );
 }
 
 export async function generateSite({ root, content, includeDrafts }) {
@@ -90,6 +109,7 @@ export async function generateSite({ root, content, includeDrafts }) {
     for (const [path, produce] of await mermaidFiles(root, mermaidDirectory)) add(path, produce);
   }
   add("favicon.ico", () => readFile(join(root, "public/img/favicon.ico")));
+  add(INDEX_SHARE_IMAGE, () => renderIndexShareImage(root));
   add("index.html", () => indexPage(site, entries));
   add("404.html", () => notFoundPage(site));
   add("feed.xml", () => feed(entries));
@@ -99,13 +119,16 @@ export async function generateSite({ root, content, includeDrafts }) {
   for (const [index, entry] of entries.entries()) {
     const around = { newer: entries[index - 1], older: entries[index + 1] };
     add(`${entry.slug}/index.html`, () =>
-      entry.category === "html"
-        ? htmlWithBackButton(site, entry)
-        : articlePage(site, entry, around),
+      entry.category === "html" ? publishHtml(site, entry) : articlePage(site, entry, around),
     );
     for (const file of entry.files) add(`${entry.slug}/${file.name}`, () => readFile(file.path));
-    if (entry.thumbnail?.file) {
-      add(thumbnailPath(entry), () => renderThumbnail(entry.thumbnail.file.path));
+    const photo = entry.thumbnail?.file?.path;
+    if (photo) add(thumbnailPath(entry), () => fromImage(photo, renderThumbnail));
+    const shareImage = shareImagePath(entry);
+    if (shareImage) {
+      add(shareImage, () =>
+        photo ? fromImage(photo, renderPhotoShareImage) : renderEntryShareImage(root, entry),
+      );
     }
   }
   return files;
