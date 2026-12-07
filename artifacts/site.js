@@ -146,7 +146,9 @@ export async function generateSite({ root, content, includeDrafts }) {
     const shareImage = shareImagePath(entry);
     if (shareImage) {
       add(shareImage, () =>
-        photo ? fromImage(photo, renderPhotoShareImage) : renderEntryShareImage(root, entry),
+        photo
+          ? fromImage(photo, (path) => renderPhotoShareImage(root, path, entry))
+          : renderEntryShareImage(root, entry),
       );
     }
   }
