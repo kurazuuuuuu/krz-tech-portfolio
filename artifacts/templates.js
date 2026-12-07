@@ -4,10 +4,13 @@ import { encodePath, escapeHtml } from "./html.js";
 import {
   entrySocialTags,
   indexSocialTags,
+  markdownPath,
+  modifiedDate,
   ORIGIN,
   pathOf,
   renderSocialTags,
   SITE_NAME,
+  structuredData,
 } from "./social.js";
 
 export const PORTFOLIO = "https://krz-tech.net/";
@@ -47,7 +50,10 @@ const authorBadge = ({ author }) =>
 const authorNote = ({ author }) =>
   author === "ai" ? '<p class="author-note">この記事はAIが書いています。</p>' : "";
 
-function page(site, { title, description = "", path, socialTags, script, headScript, body }) {
+function page(
+  site,
+  { title, description = "", path, socialTags, headTags = "", script, headScript, body },
+) {
   return `<!doctype html>
 <html lang="ja">
   <head>
@@ -57,6 +63,7 @@ function page(site, { title, description = "", path, socialTags, script, headScr
     <title>${escapeHtml(title)}</title>
     ${description ? `<meta name="description" content="${escapeHtml(description)}" />` : ""}
     ${path ? `${renderSocialTags(socialTags)}<link rel="canonical" href="${ORIGIN}${path}" />` : '<meta name="robots" content="noindex" />'}
+    ${headTags}
     <link rel="icon" href="/favicon.ico" />
     <link rel="alternate" type="application/rss+xml" title="${SITE_NAME}" href="/feed.xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -184,15 +191,37 @@ function neighbors({ newer, older }) {
   return `<nav class="neighbors" aria-label="前後の記事">${link(newer, "NEWER", "newer")}${link(older, "OLDER", "older")}</nav>`;
 }
 
+const icon = (paths) =>
+  `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths.map((d) => `<path d="${d}" />`).join("")}</svg>`;
+
+const ICONS = {
+  share: icon([
+    "M8 9h-1a2 2 0 0 0 -2 2v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-8a2 2 0 0 0 -2 -2h-1",
+    "M12 14v-11",
+    "M9 6l3 -3l3 3",
+  ]),
+  x: icon(["M4 4l11.733 16h4.267l-11.733 -16z", "M4 20l6.768 -6.768m2.46 -2.46l6.772 -6.772"]),
+  link: icon([
+    "M9 15l6 -6",
+    "M11 6l.463 -.536a5 5 0 0 1 7.071 7.072l-.534 .464",
+    "M13 18l-.397 .534a5.068 5.068 0 0 1 -7.127 0a4.972 4.972 0 0 1 0 -7.071l.524 -.463",
+  ]),
+  check: icon(["M5 12l5 5l10 -10"]),
+};
+
 export function shareLinks(entry) {
   const url = ORIGIN + pathOf(entry);
   const intent = `https://x.com/intent/post?${new URLSearchParams({ text: entry.title, url })}`;
-  return [
-    '<button type="button" class="pill" data-share hidden>シェア</button>',
-    `<a class="pill" href="${escapeHtml(intent)}" target="_blank" rel="noopener">Xでポスト</a>`,
-    '<button type="button" class="pill" data-copy-link>リンクをコピー</button>',
-  ].join("");
+  return `<div class="share" role="group" aria-label="この記事をシェア">
+  <button type="button" class="share-button" data-share hidden aria-label="シェア" title="シェア">${ICONS.share}</button>
+  <a class="share-button" href="${escapeHtml(intent)}" target="_blank" rel="noopener" aria-label="Xでポスト" title="Xでポスト">${ICONS.x}</a>
+  <button type="button" class="share-button" data-copy-link aria-label="リンクをコピー" title="リンクをコピー"><span class="idle">${ICONS.link}</span><span class="done">${ICONS.check}</span></button>
+  <span class="share-status" role="status"></span>
+</div>`;
 }
+
+const markdownHeadTags = (entry) =>
+  `<link rel="alternate" type="text/markdown" href="${ORIGIN}/${encodePath(markdownPath(entry))}" />${structuredData(entry)}`;
 
 export function articlePage(site, entry, around) {
   const tags = entry.tags.map(
@@ -203,6 +232,7 @@ export function articlePage(site, entry, around) {
     description: entry.excerpt,
     path: pathOf(entry),
     socialTags: entrySocialTags(entry),
+    headTags: entry.category === "md" ? markdownHeadTags(entry) : "",
     script: "article.js",
     body: `<nav class="topbar inner">${backLink("/", "一覧に戻る")}</nav>
 <main data-mermaid="${site.mermaid}">
@@ -210,7 +240,8 @@ export function articlePage(site, entry, around) {
     <header>
       ${time(entry.date)} ${authorBadge(entry)} ${draftBadge(entry)}
       <h1>${escapeHtml(entry.title)}</h1>
-      <div class="pills">${tags.join("")}${shareLinks(entry)}</div>
+      ${tags.length ? `<div class="pills">${tags.join("")}</div>` : ""}
+      ${shareLinks(entry)}
     </header>
     ${authorNote(entry)}
     ${tableOfContents(entry.headings)}
@@ -256,9 +287,13 @@ ${items.join("\n")}
 }
 
 export function sitemap(entries) {
-  const urls = ["/", ...entries.map(pathOf)].map(
-    (path) => `<url><loc>${ORIGIN}${path}</loc></url>`,
-  );
+  const urls = [
+    `<url><loc>${ORIGIN}/</loc></url>`,
+    ...entries.map(
+      (entry) =>
+        `<url><loc>${ORIGIN}${pathOf(entry)}</loc><lastmod>${modifiedDate(entry)}</lastmod></url>`,
+    ),
+  ];
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.join("\n")}

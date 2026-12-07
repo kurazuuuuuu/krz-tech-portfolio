@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vite-plus/test";
 import { matches, readFilter, writeFilter } from "./client/filter.js";
 import { categorize, parseEntryName } from "./entries.js";
 import { injectAtHeadStart, parseBackOffset, readHtmlMetadata } from "./html.js";
+import { absolutizeLinks } from "./markdownSource.js";
 import { renderCode, renderMarkdown } from "./markdown.js";
 import { generateSite } from "./site.js";
 import { loadTypesetter } from "./typeset.js";
@@ -133,6 +134,49 @@ it("シェア画像の文字を全部描く", async () => {
   expect(typesetter.supported("Vue → React ①★※髙🎉 a～b")).toBe("Vue → React ①★※髙 a〜b");
   expect(draw("→★髙")).not.toBe(draw("🎉🎉🎉"));
   for (const line of lines) expect(typesetter.measure(line, 50)).toBeLessThanOrEqual(500);
+});
+
+describe("absolutizeLinks", () => {
+  const base = "https://example.com/post/";
+  it.each([
+    ["![a](x.png)", "![a](https://example.com/post/x.png)"],
+    ['![a](./img/x.png "t")', '![a](https://example.com/post/img/x.png "t")'],
+    ["![a](x(1).png)", "![a](https://example.com/post/x(1).png)"],
+    [
+      "[![a](x.png)](y.pdf)",
+      "[![a](https://example.com/post/x.png)](https://example.com/post/y.pdf)",
+    ],
+    ["![a](<b c.png>)", "![a](https://example.com/post/b%20c.png)"],
+    ["[a](/other/)", "[a](https://example.com/other/)"],
+    ["[a]: x.png", "[a]: https://example.com/post/x.png"],
+    ['<img alt="a" src="x.png">', '<img alt="a" src="https://example.com/post/x.png">'],
+    ["[a]: x.png 'b'", "[a]: https://example.com/post/x.png 'b'"],
+    [
+      '<video poster="p.png" src="v.mp4">',
+      '<video poster="https://example.com/post/p.png" src="https://example.com/post/v.mp4">',
+    ],
+    ["`code` ![a](x.png)", "`code` ![a](https://example.com/post/x.png)"],
+    ["```\na\n```\n![a](x.png)", "```\na\n```\n![a](https://example.com/post/x.png)"],
+  ])("絶対URLにする: %j", (source, expected) => {
+    expect(absolutizeLinks(source, base)).toBe(expected);
+  });
+  it.each([
+    "[a](https://example.org/x?y=1)",
+    "[a](mailto:a@example.org)",
+    "[a](#b)",
+    "[^1]: 説明です",
+    "[注意]: これは 普通の文",
+    "<https://example.org/>",
+    "`![a](x.png)`",
+    "``a ` ![a](x.png)``",
+    "```md\n![a](x.png)\n```",
+    "````md\n```\n![a](x.png)\n```\n````",
+    '~~~\n<img src="x.png">\n~~~',
+    "```\n\n![a](x.png)",
+    "- a\n  ```\n  [a](b)\n  ```",
+  ])("変えない: %j", (source) => {
+    expect(absolutizeLinks(source, base)).toBe(source);
+  });
 });
 
 describe("generateSite", () => {
@@ -295,6 +339,32 @@ describe("generateSite", () => {
     expect(page).toContain(
       'href="https://x.com/intent/post?text=A+%26+B&amp;url=https%3A%2F%2Fartifacts.krz-tech.net%2Fa%2F"',
     );
+  });
+  it("Markdown記事だけ原文を出し、HTMLから案内する", async () => {
+    const source = "---\nauthor: ai\nupdated: 2026-02-03\n---\n# </script>題\n\n[a](b.txt)";
+    await put("2026-01-01-日本/index.md", source);
+    await put("2026-01-01-日本/b.txt", "b");
+    await put("2026-01-02-w.html", `${HTML_HUMAN}<p>w`);
+    const files = await generate();
+    const origin = "https://artifacts.krz-tech.net";
+    const slug = encodeURIComponent("日本");
+    expect(await files.get("日本.md")()).toBe(source.replace("b.txt", `${origin}/${slug}/b.txt`));
+    expect(files.has("w.md")).toBe(false);
+    const html = await files.get("日本/index.html")();
+    expect(html).toContain(`type="text/markdown" href="${origin}/${slug}.md"`);
+    const json = /<script type="application\/ld\+json">(.*?)<\/script>/.exec(html)[1];
+    expect(JSON.parse(json)).toMatchObject({
+      headline: expect.stringContaining("題"),
+      dateModified: "2026-02-03T00:00:00+09:00",
+      author: { "@type": "Organization" },
+    });
+    const sitemap = await files.get("sitemap.xml")();
+    expect(sitemap).toContain("<lastmod>2026-02-03</lastmod>");
+    expect(sitemap).toContain("<lastmod>2026-01-02</lastmod>");
+  });
+  it("updatedが日付でなければ止める", async () => {
+    await put("2026-01-01-a.md", "---\nauthor: ai\nupdated: きのう\n---\n# a");
+    await expect(generate()).rejects.toThrow("updated");
   });
   it("URLの重複を拒否する", async () => {
     await put("2026-01-01-a.md", `${MD_HUMAN}a`);
