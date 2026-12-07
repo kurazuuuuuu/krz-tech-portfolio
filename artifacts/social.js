@@ -1,6 +1,7 @@
 import { encodePath, escapeHtml } from "./html.js";
 import { SHARE_IMAGE } from "./shareImage.js";
 
+export const SITE_NAME = "Krz-Tech Artifacts";
 export const ORIGIN = "https://artifacts.krz-tech.net";
 export const INDEX_SHARE_IMAGE = "_og.png";
 
@@ -32,7 +33,7 @@ function imageTags(url, alt) {
 
 function socialTags({ type, title, description, path, image }) {
   return [
-    ["og:site_name", "Artifacts | くらず"],
+    ["og:site_name", SITE_NAME],
     ["og:locale", "ja_JP"],
     ["og:type", type],
     ["og:title", title],

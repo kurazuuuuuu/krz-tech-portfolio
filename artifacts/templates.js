@@ -1,6 +1,13 @@
 import { renderCrown } from "./crown.js";
 import { encodePath, escapeHtml } from "./html.js";
-import { entrySocialTags, indexSocialTags, ORIGIN, pathOf, renderSocialTags } from "./social.js";
+import {
+  entrySocialTags,
+  indexSocialTags,
+  ORIGIN,
+  pathOf,
+  renderSocialTags,
+  SITE_NAME,
+} from "./social.js";
 
 export const PORTFOLIO = "https://krz-tech.net/";
 
@@ -44,7 +51,7 @@ function page(site, { title, description = "", path, socialTags, script, headScr
     ${description ? `<meta name="description" content="${escapeHtml(description)}" />` : ""}
     ${path ? `${renderSocialTags(socialTags)}<link rel="canonical" href="${ORIGIN}${path}" />` : '<meta name="robots" content="noindex" />'}
     <link rel="icon" href="/favicon.ico" />
-    <link rel="alternate" type="application/rss+xml" title="Artifacts" href="/feed.xml" />
+    <link rel="alternate" type="application/rss+xml" title="${SITE_NAME}" href="/feed.xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Doto:ROND,wght@0..100,100..900&family=Zen+Maru+Gothic:wght@500;700;900&family=Poppins:wght@400;600;700&display=swap" />
@@ -104,7 +111,7 @@ function filters(entries) {
 }
 
 export function indexPage(site, entries) {
-  const title = "Artifacts | くらず";
+  const title = SITE_NAME;
   const description = "くらずのなんでも置き場";
   return page(site, {
     title,
@@ -171,7 +178,7 @@ export function articlePage(site, entry, around) {
     (tag) => `<a class="pill" href="/?tag=${encodeURIComponent(tag)}">#${escapeHtml(tag)}</a>`,
   );
   return page(site, {
-    title: `${entry.title} | Artifacts`,
+    title: `${entry.title} | ${SITE_NAME}`,
     description: entry.excerpt,
     path: pathOf(entry),
     socialTags: entrySocialTags(entry),
@@ -196,7 +203,7 @@ ${entry.html}
 
 export function notFoundPage(site) {
   return page(site, {
-    title: "404 | Artifacts",
+    title: `404 | ${SITE_NAME}`,
     body: `<main class="inner not-found">
   <h1>404</h1>
   <p>ここには何も置いてないみたい。</p>
@@ -217,7 +224,7 @@ export function feed(entries) {
   );
   return `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0"><channel>
-<title>Artifacts | くらず</title>
+<title>${SITE_NAME}</title>
 <link>${ORIGIN}/</link>
 <description>くらずのなんでも置き場</description>
 <language>ja</language>
