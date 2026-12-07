@@ -3,6 +3,7 @@ AGENTS.md
 
 # Node
 dist/
+dist-artifacts/
 node_modules/
 
 # Infra

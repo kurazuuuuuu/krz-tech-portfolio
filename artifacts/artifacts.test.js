@@ -1,0 +1,186 @@
+import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import sharp from "sharp";
+import { afterEach, beforeEach, describe, expect, it } from "vite-plus/test";
+import { matches, readFilter, writeFilter } from "./client/filter.js";
+import { categorize, parseEntryName } from "./entries.js";
+import { injectAtHeadStart, parseBackOffset, readHtmlMetadata } from "./html.js";
+import { renderCode, renderMarkdown } from "./markdown.js";
+import { generateSite } from "./site.js";
+import { tableOfContents } from "./templates.js";
+
+describe("parseEntryName", () => {
+  it("日付とslugを取り出す", () => {
+    expect(parseEntryName("2026-12-07-a-b.md")).toEqual({ date: "2026-12-07", slug: "a-b" });
+  });
+  it("フォルダ名のドットを拡張子とみなさない", () => {
+    expect(parseEntryName("2026-12-07-v1.2", true).slug).toBe("v1.2");
+  });
+  it.each(["memo.md", "2026-13-01-a.md", "2026-02-30-a.md"])("%s を拒否する", (name) => {
+    expect(() => parseEntryName(name)).toThrow(name);
+  });
+});
+
+describe("categorize", () => {
+  it.each([
+    ["a.PNG", "", "image"],
+    ["a.py", "print(1)", "code"],
+    ["Makefile", "all:", "code"],
+    ["a.zip", "PK\0", "file"],
+  ])("%s", (name, content, expected) => {
+    expect(categorize(name, Buffer.from(content))).toBe(expected);
+  });
+});
+
+describe("markdown", () => {
+  it("見出し・概要・タグを読む", async () => {
+    const page = await renderMarkdown(
+      "---\ntags: [k8s, メモ]\ndraft: true\n---\n# 題\n\n![](a.png)\n\n本文\n\n## 同じ\n\n## 同じ\n",
+    );
+    expect(page).toMatchObject({
+      title: "題",
+      excerpt: "本文",
+      image: "a.png",
+      tags: ["k8s", "メモ"],
+      draft: true,
+    });
+    expect(page.headings.map(({ id }) => id)).toEqual(["同じ", "同じ-2"]);
+    expect(page.html).not.toContain("<h1");
+  });
+  it("未知の言語とバッククォートを含むコードを壊さない", async () => {
+    const html = await renderCode("````\n# x\n````", "unknownlang");
+    expect(html.match(/<pre/g)).toHaveLength(1);
+    expect(html).not.toContain("<h1");
+  });
+});
+
+it("目次を見出しの深さどおりに入れ子にする", () => {
+  const levels = [3, 2, 4, 3, 2].map((level, index) => ({ level, id: `${index}`, text: "x" }));
+  const shape = tableOfContents(levels)
+    .replace(/<a href="#(\d)">x<\/a>/g, "$1")
+    .replace(/<\/?nav[^>]*>|<p>.*?<\/p>/g, "");
+  expect(shape).toBe("<ul><li>0</li><li>1<ul><li>2</li><li>3</li></ul></li><li>4</li></ul>");
+});
+
+it.each([
+  ["<!doctype html><html><HEAD lang=ja><title>", "<!doctype html><html><HEAD lang=ja>@<title>"],
+  ["<!doctype html><header>x", "<!doctype html>@<header>x"],
+  ["<p>x", "@<p>x"],
+])("遷移の指定を先頭に入れる: %s", (html, expected) => {
+  expect(injectAtHeadStart(html, "@")).toBe(expected);
+});
+
+it.each([
+  [undefined, { x: 0, y: 0 }],
+  ["0 80", { x: 0, y: 80 }],
+  ["-40px, 12.5px", { x: -40, y: 12.5 }],
+  ["999 -999", { x: 200, y: -200 }],
+  ["abc", { x: 0, y: 0 }],
+])("戻るボタンのオフセット: %s", (text, expected) => {
+  expect(parseBackOffset(text)).toEqual(expected);
+});
+
+it("HTMLのメタ情報を属性の順序によらず読む", () => {
+  expect(
+    readHtmlMetadata(
+      `<title>A &amp; B</title><meta content="x > y" name='description'><meta name="keywords" content="a, b"><meta name="artifacts" content="no-back">`,
+    ),
+  ).toMatchObject({ title: "A & B", excerpt: "x > y", tags: ["a", "b"], backButton: false });
+});
+
+describe("filter", () => {
+  const entry = { kind: "md", tags: ["k8s"], text: "Ｋubernetes でハマった" };
+  it.each([
+    [{ q: "", kind: "", tag: "" }, true],
+    [{ q: "kubernetes ハマ", kind: "md", tag: "k8s" }, true],
+    [{ q: "kubernetes 無い", kind: "", tag: "" }, false],
+    [{ q: "", kind: "html", tag: "" }, false],
+    [{ q: "", kind: "", tag: "x" }, false],
+  ])("%o", (filter, expected) => expect(matches(entry, filter)).toBe(expected));
+  it("URLと往復できる", () => {
+    const filter = { q: "a b&c", kind: "md", tag: "メモ" };
+    expect(readFilter(writeFilter(filter))).toEqual(filter);
+  });
+});
+
+describe("generateSite", () => {
+  let content;
+  const put = async (name, body) => {
+    const path = join(content, name);
+    await mkdir(dirname(path), { recursive: true });
+    await writeFile(path, body);
+  };
+  const generate = (includeDrafts = false) =>
+    generateSite({ root: process.cwd(), content, includeDrafts });
+
+  beforeEach(async () => {
+    content = await mkdtemp(join(tmpdir(), "artifacts-"));
+  });
+  afterEach(() => rm(content, { recursive: true }));
+
+  it.each([
+    ["md", "---\ndraft: true\n---\n# ひみつ"],
+    ["md", "---\ndraft: yes\n---\n# ひみつ"],
+    ["md", '---\ndraft: "true"\n---\n# ひみつ'],
+    ["md", "\uFEFF---\ndraft: true\n---\n# ひみつ"],
+    ["md", "\n---\ndraft: true\n---\n# ひみつ"],
+    ["md", "---\ndraft: true\n--- \n# ひみつ"],
+    ["html", '<meta name="artifacts" content="Draft"><p>ひみつ'],
+  ])("下書きを公開物のどこにも出さない: %s %j", async (extension, source) => {
+    await put(`2026-01-01-secret.${extension}`, source);
+    const files = await generate();
+    expect(files.has("secret/index.html")).toBe(false);
+    for (const [path, produce] of files) {
+      expect(String(await produce()), path).not.toContain("ひみつ");
+    }
+    expect((await generate(true)).has("secret/index.html")).toBe(true);
+  });
+  it("HTMLは戻るボタン以外そのまま、no-backなら完全にそのまま出す", async () => {
+    const plain = "<title>a</title><body>x</body>";
+    const optOut = '<meta name="artifacts" content="no-back"><p>x';
+    await put("2026-01-01-a.html", plain);
+    await put("2026-01-02-b.html", optOut);
+    const files = await generate();
+    const output = await files.get("a/index.html")();
+    expect(output).toContain("back.js");
+    expect(output).toMatch(/^<style>.*back\.js" data-x="0" data-y="0"><\/script>/);
+    expect(output.endsWith(plain)).toBe(true);
+    expect(await files.get("b/index.html")()).toBe(optOut);
+  });
+  it("画像からサムネイルを作る", async () => {
+    const png = await sharp({ create: { width: 40, height: 90, channels: 3, background: "red" } })
+      .png()
+      .toBuffer();
+    await put("2026-01-01-pic.png", png);
+    await put("2026-01-02-post/index.md", "# a\n\n![](./img/x.png)");
+    await put("2026-01-02-post/img/x.png", png);
+    const files = await generate();
+    for (const path of ["_thumb/pic.webp", "_thumb/post.webp"]) {
+      expect(await sharp(await files.get(path)()).metadata()).toMatchObject({
+        width: 800,
+        height: 450,
+      });
+    }
+    expect(files.has("post/img/x.png")).toBe(true);
+  });
+  it("隠しファイルと隠しフォルダを公開しない", async () => {
+    await put("2026-01-01-a/.hidden/x.txt", "x");
+    await put("2026-01-01-a/.env", "x");
+    await put("2026-01-01-a/ok.txt", "x");
+    const paths = [...(await generate()).keys()].filter((path) => path.startsWith("a/"));
+    expect(paths.sort()).toEqual(["a/index.html", "a/ok.txt"]);
+  });
+  it("URLの重複を拒否する", async () => {
+    await put("2026-01-01-a.md", "a");
+    await put("2026-01-02-a.md", "b");
+    await expect(generate()).rejects.toThrow("重複");
+  });
+  it("Mermaidを使う記事があるときだけ本体を含める", async () => {
+    const hasMermaid = (files) => [...files.keys()].some((path) => path.includes("mermaid.esm"));
+    await put("2026-01-01-a.md", "a");
+    expect(hasMermaid(await generate())).toBe(false);
+    await put("2026-01-02-b.md", "```mermaid\ngraph TD; A-->B\n```");
+    expect(hasMermaid(await generate())).toBe(true);
+  });
+});

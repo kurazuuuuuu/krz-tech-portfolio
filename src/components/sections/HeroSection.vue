@@ -32,6 +32,11 @@
               <component :is="link.icon" :size="24" :stroke="2" />
             </a>
           </li>
+          <li>
+            <a href="https://artifacts.krz-tech.net/" class="hero-social" aria-label="Artifacts">
+              <IconBox :size="24" :stroke="2" />
+            </a>
+          </li>
         </ul>
       </div>
 
@@ -57,6 +62,7 @@
 </template>
 
 <script setup>
+import { IconBox } from "@tabler/icons-vue";
 import { onBeforeUnmount, onMounted, ref } from "vue";
 import { profile } from "../../data/profile.js";
 import { socialLinks } from "../../data/socialLinks.js";
