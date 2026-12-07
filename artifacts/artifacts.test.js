@@ -48,6 +48,10 @@ describe("markdown", () => {
     expect(page.headings.map(({ id }) => id)).toEqual(["同じ", "同じ-2"]);
     expect(page.html).not.toContain("<h1");
   });
+  it("空のfrontmatterで本文を消さない", async () => {
+    const page = await renderMarkdown("---\n---\n# T\n\nbody\n\n---\n\nmore");
+    expect(page).toMatchObject({ title: "T", excerpt: "body" });
+  });
   it("未知の言語とバッククォートを含むコードを壊さない", async () => {
     const html = await renderCode("````\n# x\n````", "unknownlang");
     expect(html.match(/<pre/g)).toHaveLength(1);
@@ -67,6 +71,8 @@ it.each([
   ["<!doctype html><html><HEAD lang=ja><title>", "<!doctype html><html><HEAD lang=ja>@<title>"],
   ["<!doctype html><header>x", "<!doctype html>@<header>x"],
   ["<p>x", "@<p>x"],
+  ["<!-- <head> --><!doctype html>\n<title>", "<!-- <head> --><!doctype html>@\n<title>"],
+  ['<!doctype html><script>x="<head>"</script>', '<!doctype html>@<script>x="<head>"</script>'],
 ])("遷移の指定を先頭に入れる: %s", (html, expected) => {
   expect(injectAtHeadStart(html, "@")).toBe(expected);
 });
@@ -127,6 +133,11 @@ describe("generateSite", () => {
     ["md", "\n---\ndraft: true\n---\n# ひみつ"],
     ["md", "---\ndraft: true\n--- \n# ひみつ"],
     ["html", '<meta name="artifacts" content="Draft"><p>ひみつ'],
+    ["html", '<meta name="artifacts" content="no-back draft"><p>ひみつ'],
+    [
+      "html",
+      '<meta name="artifacts" content="no-back"><meta name="artifacts" content="draft">ひみつ',
+    ],
   ])("下書きを公開物のどこにも出さない: %s %j", async (extension, source) => {
     await put(`2026-01-01-secret.${extension}`, source);
     const files = await generate();

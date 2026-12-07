@@ -3,7 +3,7 @@ import Shiki from "@shikijs/markdown-it";
 import { parse as parseYaml } from "yaml";
 import { escapeHtml, htmlToText } from "./html.js";
 
-const FRONTMATTER = /^\s*---[ \t]*\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/;
+const FRONTMATTER = /^\s*---[ \t]*\r?\n(?:([\s\S]*?)\r?\n)??---[ \t]*(?:\r?\n|$)/;
 
 let parser;
 const cache = new Map();
@@ -34,7 +34,7 @@ function plainText(inline) {
 function readFrontmatter(source) {
   const match = FRONTMATTER.exec(source);
   if (!match) return { data: {}, body: source };
-  return { data: parseYaml(match[1]) ?? {}, body: source.slice(match[0].length) };
+  return { data: parseYaml(match[1] ?? "") ?? {}, body: source.slice(match[0].length) };
 }
 
 function takeTitle(tokens) {
