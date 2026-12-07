@@ -5,12 +5,19 @@ const input = form.elements.q;
 const pills = [...form.querySelectorAll("[data-filter]")];
 const status = document.querySelector(".status");
 const list = document.querySelector(".cards");
+function searchableText(card) {
+  const copy = card.cloneNode(true);
+  copy.querySelector(".author")?.remove();
+  return copy.textContent;
+}
+
 const entries = [...list.children].map((element) => ({
   element,
   slug: element.dataset.slug,
   kind: element.dataset.kind,
+  author: element.dataset.author,
   tags: JSON.parse(element.dataset.tags),
-  text: element.textContent,
+  text: searchableText(element),
   visible: true,
 }));
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");

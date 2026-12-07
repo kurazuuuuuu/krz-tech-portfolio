@@ -178,6 +178,33 @@ a {
   text-align: center;
 }
 
+.author {
+  display: inline-block;
+  margin-left: 0.25rem;
+  padding: 0 0.6rem;
+  font-family: var(--font-latin);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.6;
+  color: var(--color-ink);
+  background: var(--color-surface);
+  border: 2px solid var(--color-ink);
+  border-radius: 999px;
+}
+
+.author[data-author="ai"] {
+  background: var(--color-neon);
+}
+
+.author-note {
+  margin: 1.5rem 0 0;
+  padding: 0.6rem 1rem;
+  font-size: 0.92rem;
+  font-weight: 700;
+  background: var(--color-surface-mint);
+  border-radius: var(--card-radius);
+}
+
 .draft {
   padding: 0.1rem 0.6rem;
   font-size: 0.8rem;

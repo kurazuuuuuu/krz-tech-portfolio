@@ -1,4 +1,5 @@
 import MarkdownIt from "markdown-it";
+import { parseAuthor } from "./author.js";
 
 const { unescapeAll } = new MarkdownIt().utils;
 const ESCAPES = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" };
@@ -41,7 +42,7 @@ export function parseBackOffset(text = "") {
 export function readHtmlMetadata(html) {
   const meta = {};
   const options = [];
-  const visible = html.replace(/<!--[\s\S]*?-->/g, "");
+  const visible = html.replace(/<!--[\s\S]*?-->|<script\b[\s\S]*?<\/script>/gi, "");
   for (const [tag] of visible.matchAll(/<meta\b(?:"[^"]*"|'[^']*'|[^>"'])*>/gi)) {
     const { name, property, content } = readAttributes(tag);
     if (!content) continue;
@@ -56,6 +57,7 @@ export function readHtmlMetadata(html) {
     excerpt: meta.description ?? "",
     image: meta["og:image"],
     tags: splitList(meta.keywords),
+    author: parseAuthor(meta["artifacts-author"]),
     draft: options.includes("draft"),
     metaNames: Object.keys(meta),
     backButton: !options.includes("no-back"),

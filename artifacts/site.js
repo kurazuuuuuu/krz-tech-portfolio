@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import sharp from "sharp";
+import { requireAuthors } from "./author.js";
 import { collectEntries } from "./entries.js";
 import { describeEntry } from "./describe.js";
 import { renderFooterLinks } from "./footerLinks.js";
@@ -73,6 +74,16 @@ async function fromImage(path, render) {
   }
 }
 
+async function describe(entry) {
+  try {
+    return await describeEntry(entry);
+  } catch (cause) {
+    throw new Error(`artifacts: 読めません: ${entry.date}-${entry.slug}: ${cause.message}`, {
+      cause,
+    });
+  }
+}
+
 function publishHtml(site, entry) {
   const { source, backButton, backOffset } = entry;
   if (!backButton) return source;
@@ -85,8 +96,9 @@ function publishHtml(site, entry) {
 }
 
 export async function generateSite({ root, content, includeDrafts }) {
-  const described = await Promise.all((await collectEntries(content)).map(describeEntry));
+  const described = await Promise.all((await collectEntries(content)).map(describe));
   const entries = described.filter((entry) => includeDrafts || !entry.draft);
+  requireAuthors(entries);
   const files = new Map();
   const add = (path, produce) => {
     if (files.has(path)) throw new Error(`artifacts: 出力先が重複しています: ${path}`);

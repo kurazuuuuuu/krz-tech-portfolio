@@ -11,6 +11,9 @@ import { generateSite } from "./site.js";
 import { loadTypesetter } from "./typeset.js";
 import { tableOfContents } from "./templates.js";
 
+const MD_HUMAN = "---\nauthor: human\n---\n";
+const HTML_HUMAN = '<meta name="artifacts-author" content="human">';
+
 describe("parseEntryName", () => {
   it("日付とslugを取り出す", () => {
     expect(parseEntryName("2026-12-07-a-b.md")).toEqual({ date: "2026-12-07", slug: "a-b" });
@@ -97,16 +100,18 @@ it("HTMLのメタ情報を属性の順序によらず読む", () => {
 });
 
 describe("filter", () => {
-  const entry = { kind: "md", tags: ["k8s"], text: "Ｋubernetes でハマった" };
+  const entry = { kind: "md", author: "ai", tags: ["k8s"], text: "Ｋubernetes でハマった" };
   it.each([
     [{ q: "", kind: "", tag: "" }, true],
     [{ q: "kubernetes ハマ", kind: "md", tag: "k8s" }, true],
     [{ q: "kubernetes 無い", kind: "", tag: "" }, false],
     [{ q: "", kind: "html", tag: "" }, false],
+    [{ q: "", author: "ai" }, true],
+    [{ q: "", author: "human" }, false],
     [{ q: "", kind: "", tag: "x" }, false],
   ])("%o", (filter, expected) => expect(matches(entry, filter)).toBe(expected));
   it("URLと往復できる", () => {
-    const filter = { q: "a b&c", kind: "md", tag: "メモ" };
+    const filter = { q: "a b&c", kind: "md", author: "ai", tag: "メモ" };
     expect(readFilter(writeFilter(filter))).toEqual(filter);
   });
 });
@@ -168,8 +173,8 @@ describe("generateSite", () => {
     expect((await generate(true)).has("secret/index.html")).toBe(true);
   });
   it("HTMLは戻るボタン以外そのまま、no-backなら完全にそのまま出す", async () => {
-    const plain = "<title>a</title><body>x</body>";
-    const optOut = '<meta name="artifacts" content="no-back"><p>x';
+    const plain = `${HTML_HUMAN}<title>a</title><body>x</body>`;
+    const optOut = `${HTML_HUMAN}<meta name="artifacts" content="no-back"><p>x`;
     await put("2026-01-01-a.html", plain);
     await put("2026-01-02-b.html", optOut);
     const files = await generate();
@@ -184,7 +189,7 @@ describe("generateSite", () => {
       .png()
       .toBuffer();
     await put("2026-01-01-pic.png", png);
-    await put("2026-01-02-post/index.md", "# a\n\n![](./img/x.png)");
+    await put("2026-01-02-post/index.md", `${MD_HUMAN}# a\n\n![](./img/x.png)`);
     await put("2026-01-02-post/img/x.png", png);
     const files = await generate();
     for (const path of ["_thumb/pic.webp", "_thumb/post.webp"]) {
@@ -205,7 +210,7 @@ describe("generateSite", () => {
   it("サムネイルがなければ、どんなタイトルでもシェア画像を作る", async () => {
     const titles = ["あ", "🎉", "長い「タイトル」、".repeat(40), "W".repeat(300), "a & <b>"];
     for (const [index, title] of titles.entries()) {
-      await put(`2026-01-01-t${index}.md`, `# ${title}`);
+      await put(`2026-01-01-t${index}.md`, `${MD_HUMAN}# ${title}`);
     }
     const files = await generate();
     for (const path of ["_og.png", ...titles.map((_, index) => `_og/t${index}.png`)]) {
@@ -220,10 +225,10 @@ describe("generateSite", () => {
     );
   });
   it("HTMLに足りないOGPだけを補う", async () => {
-    await put("2026-01-01-a.html", '<title>"A"</title>');
+    await put("2026-01-01-a.html", `${HTML_HUMAN}<title>"A"</title>`);
     await put(
       "2026-01-02-b.html",
-      '<meta property="og:title" content="自作"><meta property="og:image" content="https://example.com/x.png">',
+      `${HTML_HUMAN}<meta property="og:title" content="自作"><meta property="og:image" content="https://example.com/x.png">`,
     );
     const files = await generate();
     const bare = await files.get("a/index.html")();
@@ -238,9 +243,12 @@ describe("generateSite", () => {
   it("HTMLに書かれたOGPを正しく読み取る", async () => {
     await put(
       "2026-01-01-a.html",
-      '<!-- <meta property="og:title" content="消した"> --><title>A &mdash; B</title><meta name="image" property="og:image" content="https://example.com/x.png">',
+      `${HTML_HUMAN}<!-- <meta property="og:title" content="消した"> --><title>A &mdash; B</title><meta name="image" property="og:image" content="https://example.com/x.png">`,
     );
-    await put("2026-01-02-b/index.html", '<meta property="og:image" content="cover.png">');
+    await put(
+      "2026-01-02-b/index.html",
+      `${HTML_HUMAN}<meta property="og:image" content="cover.png">`,
+    );
     await put(
       "2026-01-02-b/cover.png",
       await sharp({ create: { width: 8, height: 8, channels: 3, background: "#fff" } })
@@ -254,16 +262,41 @@ describe("generateSite", () => {
     const b = await files.get("b/index.html")();
     expect(b).toMatch(/_og\/b\.jpg.*cover\.png/s);
   });
+  it.each([
+    ["md", "# a"],
+    ["md", "---\nauthor: robot\n---\n# a"],
+    ["md", "---\nauthor: @ai\n---\n# a"],
+    ["html", "<p>a"],
+    ["html", `<script>const x = '${HTML_HUMAN}'</script>`],
+  ])("書き手がなければ止める: %s %j", async (extension, source) => {
+    await put(`2026-01-01-a.${extension}`, source);
+    await expect(generate()).rejects.toThrow("2026-01-01-a");
+  });
+  it("書き手を表示し、AIの記事にだけ一言添える", async () => {
+    await put("2026-01-01-a.md", "---\nauthor: AI\n---\n# a");
+    await put("2026-01-02-h.md", `${MD_HUMAN}# h`);
+    await put("2026-01-03-w.html", '<meta name="artifacts-author" content="ai"><p>w');
+    await put("2026-01-04-f.txt", "f");
+    const files = await generate();
+    const read = (path) => files.get(path)();
+    expect(await read("a/index.html")).toContain("この記事はAIが書いています。");
+    expect(await read("h/index.html")).toContain(">@Human</span>");
+    expect(await read("h/index.html")).not.toContain("AIが書いています");
+    expect(await read("f/index.html")).not.toContain("data-author");
+    const index = await read("index.html");
+    expect(index.match(/class="author" data-author="ai"/g)).toHaveLength(2);
+    expect(index.match(/data-filter="author"/g)).toHaveLength(2);
+  });
   it("URLの重複を拒否する", async () => {
-    await put("2026-01-01-a.md", "a");
-    await put("2026-01-02-a.md", "b");
+    await put("2026-01-01-a.md", `${MD_HUMAN}a`);
+    await put("2026-01-02-a.md", `${MD_HUMAN}b`);
     await expect(generate()).rejects.toThrow("重複");
   });
   it("Mermaidを使う記事があるときだけ本体を含める", async () => {
     const hasMermaid = (files) => [...files.keys()].some((path) => path.includes("mermaid.esm"));
-    await put("2026-01-01-a.md", "a");
+    await put("2026-01-01-a.md", `${MD_HUMAN}a`);
     expect(hasMermaid(await generate())).toBe(false);
-    await put("2026-01-02-b.md", "```mermaid\ngraph TD; A-->B\n```");
+    await put("2026-01-02-b.md", `${MD_HUMAN}\`\`\`mermaid\ngraph TD; A-->B\n\`\`\``);
     expect(hasMermaid(await generate())).toBe(true);
   });
 });

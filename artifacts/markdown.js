@@ -1,6 +1,7 @@
 import MarkdownIt from "markdown-it";
 import Shiki from "@shikijs/markdown-it";
 import { parse as parseYaml } from "yaml";
+import { parseAuthor } from "./author.js";
 import { escapeHtml, htmlToText } from "./html.js";
 
 const FRONTMATTER = /^\s*---[ \t]*\r?\n(?:([\s\S]*?)\r?\n)??---[ \t]*(?:\r?\n|$)/;
@@ -92,6 +93,7 @@ async function render(source) {
     excerpt: readExcerpt(tokens),
     image: firstImage(tokens),
     tags: [data.tags ?? []].flat().map(String),
+    author: parseAuthor(data.author),
     draft: ![undefined, null, false].includes(data.draft),
     headings,
     html,

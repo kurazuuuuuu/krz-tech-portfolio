@@ -1,4 +1,5 @@
 import sharp from "sharp";
+import { AUTHOR_LABELS } from "./author.js";
 import { CROWN_ROWS, crownDots } from "./crown.js";
 import { loadTypesetter } from "./typeset.js";
 
@@ -21,6 +22,7 @@ const TITLE_STEPS = [
 ];
 const DOT_RADIUS = 0.45;
 const CAP_ROWS = 7;
+const EXTENSION_PITCH = 7;
 
 const CARD = { x: 64, y: 206, width: 1060, height: 374, padding: 48 };
 const THEMES = {
@@ -64,6 +66,16 @@ function canvas(slope, body) {
 ${body}</svg>`;
 }
 
+function authorPill(typesetter, author, { x, baseline, color }) {
+  if (!author) return "";
+  const label = AUTHOR_LABELS[author];
+  const size = 30;
+  const padding = 20;
+  const width = typesetter.measure(label, size) + padding * 2;
+  return `<rect x="${x}" y="${baseline - 38}" width="${width}" height="48" rx="24" fill="none" stroke="${color}" stroke-width="4"/>
+${typesetter.textPath(label, { x: x + padding, y: baseline - 3, size, fill: color })}`;
+}
+
 const toPng = (svg) => sharp(Buffer.from(svg)).png({ palette: true }).toBuffer();
 
 const typesetters = new Map();
@@ -86,7 +98,10 @@ export async function renderIndexShareImage(root) {
   );
 }
 
-export async function renderEntryShareImage(root, { title, slug, date, extension, category }) {
+export async function renderEntryShareImage(
+  root,
+  { title, slug, date, extension, category, author },
+) {
   const typesetter = await getTypesetter(root);
   const theme = category === "html" ? THEMES.dark : THEMES.light;
   const left = CARD.x + CARD.padding;
@@ -105,6 +120,8 @@ export async function renderEntryShareImage(root, { title, slug, date, extension
       fill: theme.title,
     }),
   );
+  const extensionLabel = `.${extension.slice(0, 12)}`;
+  const extensionWidth = typesetter.dotsWidth(extensionLabel) * EXTENSION_PITCH;
   const dateText = date.replaceAll("-", ".");
   const frame = `x="${CARD.x}" y="${CARD.y}" width="${CARD.width}" height="${CARD.height}" rx="30"`;
   return toPng(
@@ -114,7 +131,8 @@ export async function renderEntryShareImage(root, { title, slug, date, extension
 <rect ${frame} fill="${COLORS.primary}" stroke="${COLORS.primary}" stroke-width="5" transform="translate(14 14)"/>
 <rect ${frame} fill="${theme.background}" stroke="${COLORS.ink}" stroke-width="5"/>
 ${titlePaths.join("")}
-${dotGroup(typesetter.dots(`.${extension.slice(0, 12)}`), { x: left, y: bottom, pitch: 7, fill: theme.extension })}
+${dotGroup(typesetter.dots(extensionLabel), { x: left, y: bottom, pitch: EXTENSION_PITCH, fill: theme.extension })}
+${authorPill(typesetter, author, { x: left + extensionWidth + 24, baseline: bottom, color: theme.title })}
 ${typesetter.textPath(dateText, { x: right - typesetter.measure(dateText, 36), y: bottom, size: 36, fill: theme.date })}`,
     ),
   );
