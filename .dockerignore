@@ -1,14 +1,4 @@
-# Agents
-AGENTS.md
-
-# Node
-dist/
-dist-artifacts/
-node_modules/
-
-# Infra
-k8s-manifests/
-
-# Assets
-source-assets/
-
+*
+!dist
+!dist-artifacts
+!nginx.conf
