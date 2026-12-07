@@ -280,7 +280,7 @@ describe("generateSite", () => {
     const files = await generate();
     const read = (path) => files.get(path)();
     expect(await read("a/index.html")).toContain("この記事はAIが書いています。");
-    expect(await read("h/index.html")).toContain(">Human</span>");
+    expect(await read("h/index.html")).toContain(">@Human</span>");
     expect(await read("h/index.html")).not.toContain("AIが書いています");
     expect(await read("f/index.html")).not.toContain("data-author");
     const index = await read("index.html");

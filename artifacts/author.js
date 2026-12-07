@@ -1,4 +1,4 @@
-export const AUTHOR_LABELS = { ai: "AI", human: "Human" };
+export const AUTHOR_LABELS = { ai: "@AI", human: "@Human" };
 
 const LABELED_CATEGORIES = ["md", "html"];
 

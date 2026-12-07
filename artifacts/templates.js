@@ -114,7 +114,7 @@ function filters(entries) {
   return `<form class="filters" role="search">
   <input type="search" name="q" aria-label="キーワードで検索" placeholder="検索" autocomplete="off" />
   <div class="pills" role="group" aria-label="絞り込み">
-    ${kinds.length > 1 ? kinds.map((kind) => pill("kind", kind, CATEGORY_LABELS[kind])).join("\n") : ""}
+    ${kinds.length > 1 ? kinds.map((kind) => pill("kind", kind, `/${CATEGORY_LABELS[kind]}`)).join("\n") : ""}
     ${authors.length > 1 ? authors.map((author) => pill("author", author, AUTHOR_LABELS[author])).join("\n") : ""}
     ${tags.map((tag) => pill("tag", tag, `#${tag}`)).join("\n")}
   </div>
