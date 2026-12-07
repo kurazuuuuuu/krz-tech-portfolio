@@ -19,7 +19,7 @@ import {
 } from "./templates.js";
 
 const SEARCH_TEXT_LIMIT = 20_000;
-const FULLSCREEN_MORPH = `${NAVIGATION_TRANSITION}<style>::view-transition-group(sheet){animation-duration:.65s;animation-timing-function:cubic-bezier(.45,0,.15,1)}::view-transition-group(home){z-index:1;animation-duration:.65s}::view-transition-image-pair(sheet){overflow:clip}::view-transition-old(sheet),::view-transition-new(sheet){height:100%;object-fit:cover;object-position:top}</style><script>for(const type of["pageswap","pagereveal"])addEventListener(type,({viewTransition})=>{if(!viewTransition)return;const{style}=document.documentElement,reset=()=>{style.viewTransitionName=""};style.viewTransitionName="sheet";viewTransition.finished.then(reset,reset)})</script>`;
+const FULLSCREEN_MORPH = `${NAVIGATION_TRANSITION}<style>::view-transition{pointer-events:none}::view-transition-group(sheet){animation-duration:.65s;animation-timing-function:cubic-bezier(.45,0,.15,1)}::view-transition-group(home){z-index:1;animation-duration:.65s}::view-transition-image-pair(sheet){overflow:clip}::view-transition-old(sheet),::view-transition-new(sheet){height:100%;object-fit:cover;object-position:top}</style><script>for(const type of["pageswap","pagereveal"])addEventListener(type,({viewTransition})=>{if(!viewTransition)return;const{style}=document.documentElement,reset=()=>{style.viewTransitionName=""};style.viewTransitionName="sheet";viewTransition.finished.then(reset,reset)})</script>`;
 const CLIENT_SCRIPTS = ["index.js", "filter.js", "morph.js", "article.js", "back.js"];
 
 async function loadAssets(root, entries) {

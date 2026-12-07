@@ -36,12 +36,13 @@ export function parseBackOffset(text = "") {
 
 export function readHtmlMetadata(html) {
   const meta = {};
+  const options = [];
   for (const [tag] of html.matchAll(/<meta\b(?:"[^"]*"|'[^']*'|[^>"'])*>/gi)) {
     const { name, property, content } = readAttributes(tag);
     const key = (name ?? property)?.toLowerCase();
     if (key && content) meta[key] ??= content;
+    if (key === "artifacts" && content) options.push(...content.toLowerCase().split(/[\s,]+/));
   }
-  const options = splitList(meta.artifacts?.toLowerCase());
   const title = /<title[^>]*>([\s\S]*?)<\/title>/i.exec(html)?.[1];
   return {
     title: title && decode(title).trim(),
@@ -60,10 +61,14 @@ export function htmlToText(html) {
   ).replace(/\s+/g, " ");
 }
 
+const DOCUMENT_START = new RegExp(
+  ["<!doctype[^>]*>", "<html(?:\\s[^>]*)?>", "<head(?:\\s[^>]*)?>"]
+    .map((tag) => `(?:(?:\\s|<!--[\\s\\S]*?-->)*${tag})?`)
+    .reduce((pattern, part) => pattern + part, "^\\uFEFF?"),
+  "i",
+);
+
 export function injectAtHeadStart(html, fragment) {
-  const anchor = [/<head(?:\s[^>]*)?>/i, /<html(?:\s[^>]*)?>/i, /^\s*<!doctype[^>]*>/i]
-    .map((pattern) => pattern.exec(html))
-    .find(Boolean);
-  const index = anchor ? anchor.index + anchor[0].length : 0;
+  const index = DOCUMENT_START.exec(html)[0].length;
   return html.slice(0, index) + fragment + html.slice(index);
 }
