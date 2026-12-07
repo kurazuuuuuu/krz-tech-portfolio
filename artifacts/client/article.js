@@ -26,7 +26,34 @@ document.querySelector(".home").addEventListener("click", (event) => {
 });
 
 const linkButton = document.querySelector("[data-copy-link]");
-linkButton.addEventListener("click", () => copy(linkButton, location.origin + location.pathname));
+const shareStatus = document.querySelector(".share-status");
+linkButton.addEventListener("click", async () => {
+  let message = "リンクをコピーしました";
+  try {
+    await navigator.clipboard.writeText(location.origin + location.pathname);
+    linkButton.classList.add("is-done");
+  } catch {
+    message = "リンクをコピーできませんでした";
+  }
+  shareStatus.textContent = message;
+  setTimeout(() => {
+    linkButton.classList.remove("is-done");
+    shareStatus.textContent = "";
+  }, 1500);
+});
+
+const shareButton = document.querySelector("[data-share]");
+if (navigator.share) {
+  shareButton.hidden = false;
+  shareButton.addEventListener("click", () =>
+    navigator
+      .share({
+        title: document.querySelector("h1").textContent,
+        url: location.origin + location.pathname,
+      })
+      .catch(() => {}),
+  );
+}
 
 for (const pre of document.querySelectorAll("pre.shiki")) {
   const block = document.createElement("div");

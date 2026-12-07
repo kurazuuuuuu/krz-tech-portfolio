@@ -114,6 +114,61 @@ a {
   margin-top: 1.5rem;
 }
 
+.share {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 1rem;
+}
+
+.share-button {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  color: var(--color-ink);
+  background: var(--color-surface);
+  border: 2px solid var(--color-ink);
+  border-radius: 50%;
+  cursor: pointer;
+  transition: background 0.18s ease;
+}
+
+.share-button:hover {
+  background: var(--color-neon);
+}
+
+.share-button:focus-visible {
+  outline: 3px solid var(--color-ink);
+  outline-offset: 3px;
+}
+
+.share-button[hidden],
+.share-button .done,
+.share-button.is-done .idle {
+  display: none;
+}
+
+.share-button span {
+  display: grid;
+}
+
+.share-button.is-done .done {
+  display: grid;
+}
+
+.share-button.is-done {
+  color: var(--color-neon);
+  background: var(--color-ink);
+}
+
+.share-status {
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
 @media (scripting: none) {
   .filters {
     display: none;

@@ -191,6 +191,35 @@ function neighbors({ newer, older }) {
   return `<nav class="neighbors" aria-label="前後の記事">${link(newer, "NEWER", "newer")}${link(older, "OLDER", "older")}</nav>`;
 }
 
+const icon = (paths) =>
+  `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths.map((d) => `<path d="${d}" />`).join("")}</svg>`;
+
+const ICONS = {
+  share: icon([
+    "M8 9h-1a2 2 0 0 0 -2 2v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-8a2 2 0 0 0 -2 -2h-1",
+    "M12 14v-11",
+    "M9 6l3 -3l3 3",
+  ]),
+  x: icon(["M4 4l11.733 16h4.267l-11.733 -16z", "M4 20l6.768 -6.768m2.46 -2.46l6.772 -6.772"]),
+  link: icon([
+    "M9 15l6 -6",
+    "M11 6l.463 -.536a5 5 0 0 1 7.071 7.072l-.534 .464",
+    "M13 18l-.397 .534a5.068 5.068 0 0 1 -7.127 0a4.972 4.972 0 0 1 0 -7.071l.524 -.463",
+  ]),
+  check: icon(["M5 12l5 5l10 -10"]),
+};
+
+export function shareLinks(entry) {
+  const url = ORIGIN + pathOf(entry);
+  const intent = `https://x.com/intent/post?${new URLSearchParams({ text: `${entry.title}\n${url}` })}`;
+  return `<div class="share" role="group" aria-label="この記事をシェア">
+  <button type="button" class="share-button" data-share hidden aria-label="シェア" title="シェア">${ICONS.share}</button>
+  <a class="share-button" href="${escapeHtml(intent)}" target="_blank" rel="noopener" aria-label="Xでポスト" title="Xでポスト">${ICONS.x}</a>
+  <button type="button" class="share-button" data-copy-link aria-label="リンクをコピー" title="リンクをコピー"><span class="idle">${ICONS.link}</span><span class="done">${ICONS.check}</span></button>
+  <span class="share-status" role="status"></span>
+</div>`;
+}
+
 const markdownHeadTags = (entry) =>
   `<link rel="alternate" type="text/markdown" href="${ORIGIN}/${encodePath(markdownPath(entry))}" />${structuredData(entry)}`;
 
@@ -211,7 +240,8 @@ export function articlePage(site, entry, around) {
     <header>
       ${time(entry.date)} ${authorBadge(entry)} ${draftBadge(entry)}
       <h1>${escapeHtml(entry.title)}</h1>
-      <div class="pills">${tags.join("")}<button type="button" class="pill" data-copy-link>リンクをコピー</button></div>
+      ${tags.length ? `<div class="pills">${tags.join("")}</div>` : ""}
+      ${shareLinks(entry)}
     </header>
     ${authorNote(entry)}
     ${tableOfContents(entry.headings)}
