@@ -50,6 +50,7 @@ export function readHtmlMetadata(html) {
     image: meta["og:image"],
     tags: splitList(meta.keywords),
     draft: options.includes("draft"),
+    metaNames: Object.keys(meta),
     backButton: !options.includes("no-back"),
     backOffset: parseBackOffset(meta["artifacts-back-offset"]),
   };

@@ -1,8 +1,8 @@
 import { renderCrown } from "./crown.js";
 import { encodePath, escapeHtml } from "./html.js";
+import { entrySocialTags, indexSocialTags, ORIGIN, pathOf, renderSocialTags } from "./social.js";
 
 export const PORTFOLIO = "https://krz-tech.net/";
-const ORIGIN = "https://artifacts.krz-tech.net";
 
 export const NAVIGATION_TRANSITION =
   "<style>@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style>";
@@ -22,8 +22,6 @@ const CATEGORY_LABELS = {
 const backLink = (href, label) =>
   `<a class="home" href="${href}" aria-label="${label}" title="${label}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M5 12l6 6M5 12l6-6" /></svg></a>`;
 
-const pathOf = (entry) => `/${encodePath(entry.slug)}/`;
-
 export const thumbnailPath = (entry) => `_thumb/${entry.slug}.webp`;
 
 function thumbnailUrl(entry) {
@@ -35,8 +33,7 @@ const time = (date) => `<time datetime="${date}">${date.replaceAll("-", ".")}</t
 
 const draftBadge = (entry) => (entry.draft ? '<span class="draft">下書き</span>' : "");
 
-function page(site, { title, description = "", path, image, script, headScript, body }) {
-  const imageUrl = new URL(image ?? `${PORTFOLIO}img/ogp.webp`, ORIGIN).href;
+function page(site, { title, description = "", path, socialTags, script, headScript, body }) {
   return `<!doctype html>
 <html lang="ja">
   <head>
@@ -44,13 +41,8 @@ function page(site, { title, description = "", path, image, script, headScript, 
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     ${NAVIGATION_TRANSITION}
     <title>${escapeHtml(title)}</title>
-    <meta name="description" content="${escapeHtml(description)}" />
-    <meta property="og:title" content="${escapeHtml(title)}" />
-    <meta property="og:description" content="${escapeHtml(description)}" />
-    <meta property="og:type" content="website" />
-    ${path ? `<meta property="og:url" content="${ORIGIN}${path}" /><link rel="canonical" href="${ORIGIN}${path}" />` : '<meta name="robots" content="noindex" />'}
-    <meta property="og:image" content="${escapeHtml(imageUrl)}" />
-    <meta name="twitter:card" content="summary_large_image" />
+    ${description ? `<meta name="description" content="${escapeHtml(description)}" />` : ""}
+    ${path ? `${renderSocialTags(socialTags)}<link rel="canonical" href="${ORIGIN}${path}" />` : '<meta name="robots" content="noindex" />'}
     <link rel="icon" href="/favicon.ico" />
     <link rel="alternate" type="application/rss+xml" title="Artifacts" href="/feed.xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -112,10 +104,13 @@ function filters(entries) {
 }
 
 export function indexPage(site, entries) {
+  const title = "Artifacts | くらず";
+  const description = "くらずのなんでも置き場";
   return page(site, {
-    title: "Artifacts | くらず",
-    description: "くらずのなんでも置き場",
+    title,
+    description,
     path: "/",
+    socialTags: indexSocialTags(title, description),
     script: "index.js",
     headScript: "morph.js",
     body: `<header class="masthead">
@@ -179,7 +174,7 @@ export function articlePage(site, entry, around) {
     title: `${entry.title} | Artifacts`,
     description: entry.excerpt,
     path: pathOf(entry),
-    image: thumbnailUrl(entry),
+    socialTags: entrySocialTags(entry),
     script: "article.js",
     body: `<nav class="topbar inner">${backLink("/", "一覧に戻る")}</nav>
 <main data-mermaid="${site.mermaid}">
