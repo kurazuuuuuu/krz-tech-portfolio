@@ -406,6 +406,18 @@ time {
   color: var(--color-primary-text);
 }
 
+.updated {
+  margin-inline-start: 0.2rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--color-ink-sub);
+}
+
+.updated time {
+  font-size: inherit;
+  color: inherit;
+}
+
 .topbar {
   padding-block: 1.5rem;
 }
@@ -754,7 +766,7 @@ time {
   view-transition-class: flow;
 }
 
-.sheet > header time,
+.sheet > header > time,
 .is-morphing .card time {
   display: inline-block;
   view-transition-name: sheet-date;

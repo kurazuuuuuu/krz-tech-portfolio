@@ -42,6 +42,9 @@ function thumbnailUrl(entry) {
 
 const time = (date) => `<time datetime="${date}">${date.replaceAll("-", ".")}</time>`;
 
+const updatedTime = ({ date, updated }) =>
+  updated && updated !== date ? `<span class="updated">更新 ${time(updated)}</span>` : "";
+
 const draftBadge = (entry) => (entry.draft ? '<span class="draft">下書き</span>' : "");
 
 const authorBadge = ({ author }) =>
@@ -238,7 +241,7 @@ export function articlePage(site, entry, around) {
 <main data-mermaid="${site.mermaid}">
   <article class="sheet">
     <header>
-      ${time(entry.date)} ${authorBadge(entry)} ${draftBadge(entry)}
+      ${time(entry.date)} ${updatedTime(entry)} ${authorBadge(entry)} ${draftBadge(entry)}
       <h1>${escapeHtml(entry.title)}</h1>
       ${tags.length ? `<div class="pills">${tags.join("")}</div>` : ""}
       ${shareLinks(entry)}

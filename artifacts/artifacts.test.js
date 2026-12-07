@@ -390,6 +390,26 @@ describe("generateSite", () => {
     expect(sitemap).toContain("<lastmod>2026-02-03</lastmod>");
     expect(sitemap).toContain("<lastmod>2026-01-02</lastmod>");
   });
+  it("更新日を記事の公開日の横とOGPに出す", async () => {
+    await put("2026-01-01-a.md", "---\nauthor: ai\nupdated: 2026-02-03\n---\n# a");
+    await put("2026-01-01-b.md", "---\nauthor: ai\nupdated: 2026-01-01\n---\n# b");
+    await put("2026-01-01-c.md", `${MD_HUMAN}# c`);
+    const files = await generate();
+    const a = await files.get("a/index.html")();
+    expect(a).toContain(
+      '<span class="updated">更新 <time datetime="2026-02-03">2026.02.03</time></span>',
+    );
+    expect(a).toContain('property="article:modified_time" content="2026-02-03T00:00:00+09:00"');
+    const b = await files.get("b/index.html")();
+    expect(b).not.toContain('class="updated"');
+    const c = await files.get("c/index.html")();
+    expect(c).not.toContain('class="updated"');
+    expect(c).not.toContain("article:modified_time");
+  });
+  it("updatedが公開日より前なら止める", async () => {
+    await put("2026-01-02-a.md", "---\nauthor: ai\nupdated: 2026-01-01\n---\n# a");
+    await expect(generate()).rejects.toThrow("updated");
+  });
   it("updatedが日付でなければ止める", async () => {
     await put("2026-01-01-a.md", "---\nauthor: ai\nupdated: きのう\n---\n# a");
     await expect(generate()).rejects.toThrow("updated");

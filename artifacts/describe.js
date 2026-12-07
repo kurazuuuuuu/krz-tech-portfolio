@@ -82,6 +82,9 @@ export async function describeEntry(entry) {
     entry.category === "md"
       ? { ...(await renderMarkdown(source)), source }
       : { ...readHtmlMetadata(source), source, text: htmlToText(source) };
+  if (page.updated && page.updated < entry.date) {
+    throw new Error(`updated (${page.updated}) が公開日 (${entry.date}) より前です`);
+  }
   return {
     ...entry,
     ...page,
