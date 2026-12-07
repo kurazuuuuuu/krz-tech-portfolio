@@ -24,6 +24,7 @@
 </template>
 
 <script>
+import "./styles/tokens.css";
 import { defineAsyncComponent } from "vue";
 import IntroAnimation from "./components/IntroAnimation.vue";
 import FallbackBackground from "./components/FallbackBackground.vue";
@@ -70,45 +71,6 @@ export default {
 </script>
 
 <style>
-:root {
-  --font-body: "Poppins", "Zen Maru Gothic", sans-serif;
-  --font-latin: "Poppins", sans-serif;
-  --font-display: "Doto", "Poppins", monospace;
-
-  --deco-angle: -12deg;
-  --section-cut: min(21.26vw, 320px);
-
-  --color-primary-rgb: 79 207 114;
-  --color-ink-rgb: 22 36 27;
-  --color-surface-rgb: 255 255 255;
-  --color-mint-rgb: 223 243 234;
-  --color-shadow-rgb: 0 0 0;
-
-  --color-bg: #f3fbf6;
-  --color-bg-overlay: #f3fbf6;
-  --color-intro-bg: #ffffff;
-
-  --color-primary: #4fcf72;
-  --color-primary-light: #9fe3b4;
-  --color-primary-deep: #1f8f45;
-  --color-primary-text: #1a7a3b;
-  --color-neon: #8cff7a;
-
-  --color-surface: #ffffff;
-  --color-surface-mint: #dff3ea;
-
-  --color-ink: #16241b;
-  --color-ink-sub: #4a5f52;
-  --color-text-on-dark: #dff3ea;
-
-  --color-intro-line: #1f8f45;
-  --color-error: #c62828;
-
-  --card-radius: 14px;
-  --card-shadow: 6px 6px 0 var(--color-primary);
-  --card-shadow-hover: 3px 3px 0 var(--color-primary);
-}
-
 * {
   margin: 0;
   padding: 0;

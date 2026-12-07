@@ -15,10 +15,15 @@
     "vue": "^3.5.43"
   },
   "devDependencies": {
+    "@shikijs/markdown-it": "^4.6.0",
     "@vitejs/plugin-vue": "^6.0.9",
+    "markdown-it": "^15.0.3",
+    "mermaid": "^12.4.1",
     "sharp": "^0.35.4",
+    "shiki": "^4.6.0",
     "vite": "catalog:",
-    "vite-plus": "catalog:"
+    "vite-plus": "catalog:",
+    "yaml": "^2.9.1"
   },
   "overrides": {
     "vite": "npm:@voidzero-dev/vite-plus-core@latest"

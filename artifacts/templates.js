@@ -1,0 +1,245 @@
+import { renderCrown } from "./crown.js";
+import { encodePath, escapeHtml } from "./html.js";
+
+export const PORTFOLIO = "https://krz-tech.net/";
+const ORIGIN = "https://artifacts.krz-tech.net";
+
+export const NAVIGATION_TRANSITION =
+  "<style>@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style>";
+
+const CATEGORY_LABELS = {
+  md: "記事",
+  html: "HTML",
+  image: "画像",
+  video: "動画",
+  audio: "音声",
+  pdf: "PDF",
+  code: "コード",
+  folder: "フォルダ",
+  file: "ファイル",
+};
+
+const backLink = (href, label) =>
+  `<a class="home" href="${href}" aria-label="${label}" title="${label}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M5 12l6 6M5 12l6-6" /></svg></a>`;
+
+const pathOf = (entry) => `/${encodePath(entry.slug)}/`;
+
+export const thumbnailPath = (entry) => `_thumb/${entry.slug}.webp`;
+
+function thumbnailUrl(entry) {
+  if (!entry.thumbnail) return null;
+  return entry.thumbnail.url ?? `/${encodePath(thumbnailPath(entry))}`;
+}
+
+const time = (date) => `<time datetime="${date}">${date.replaceAll("-", ".")}</time>`;
+
+const draftBadge = (entry) => (entry.draft ? '<span class="draft">下書き</span>' : "");
+
+function page(site, { title, description = "", path, image, script, headScript, body }) {
+  const imageUrl = new URL(image ?? `${PORTFOLIO}img/ogp.webp`, ORIGIN).href;
+  return `<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    ${NAVIGATION_TRANSITION}
+    <title>${escapeHtml(title)}</title>
+    <meta name="description" content="${escapeHtml(description)}" />
+    <meta property="og:title" content="${escapeHtml(title)}" />
+    <meta property="og:description" content="${escapeHtml(description)}" />
+    <meta property="og:type" content="website" />
+    ${path ? `<meta property="og:url" content="${ORIGIN}${path}" /><link rel="canonical" href="${ORIGIN}${path}" />` : '<meta name="robots" content="noindex" />'}
+    <meta property="og:image" content="${escapeHtml(imageUrl)}" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/favicon.ico" />
+    <link rel="alternate" type="application/rss+xml" title="Artifacts" href="/feed.xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Doto:ROND,wght@0..100,100..900&family=Zen+Maru+Gothic:wght@500;700;900&family=Poppins:wght@400;600;700&display=swap" />
+    <link rel="stylesheet" href="${site.assets}/style.css" />
+    ${headScript ? `<script src="${site.assets}/${headScript}"></script>` : ""}
+    ${script ? `<script type="module" src="${site.assets}/${script}"></script>` : ""}
+  </head>
+  <body>
+${body}
+    <footer class="site-footer">
+      <div class="inner">
+        <p>くらず / Kurazu</p>
+        ${site.footerLinks}
+      </div>
+    </footer>
+  </body>
+</html>
+`;
+}
+
+function card(entry) {
+  const thumbnail = thumbnailUrl(entry);
+  const media = thumbnail
+    ? `<div class="media has-image"><img src="${escapeHtml(thumbnail)}" alt="" width="800" height="450" loading="lazy" decoding="async" /><span class="extension">.${escapeHtml(entry.extension)}</span></div>`
+    : `<div class="media" aria-hidden="true">.${escapeHtml(entry.extension)}</div>`;
+  const tags = entry.tags.length
+    ? `<p class="card-tags">${entry.tags.map((tag) => `<span>#${escapeHtml(tag)}</span>`).join(" ")}</p>`
+    : "";
+  return `<li data-slug="${escapeHtml(entry.slug)}" data-kind="${entry.category}" data-tags="${escapeHtml(JSON.stringify(entry.tags))}"><article class="card">
+  ${media}
+  <header>
+    <h2><a class="card-link" href="${pathOf(entry)}">${escapeHtml(entry.title)}</a></h2>
+    ${time(entry.date)} ${draftBadge(entry)}
+  </header>
+  ${entry.excerpt ? `<p class="excerpt">${escapeHtml(entry.excerpt)}</p>` : ""}
+  ${tags}
+</article></li>`;
+}
+
+const pill = (filter, value, label) =>
+  `<button type="button" class="pill" data-filter="${filter}" data-value="${escapeHtml(value)}" aria-pressed="false">${escapeHtml(label)}</button>`;
+
+function filters(entries) {
+  const kinds = Object.keys(CATEGORY_LABELS).filter((kind) =>
+    entries.some((entry) => entry.category === kind),
+  );
+  const tags = [...new Set(entries.flatMap((entry) => entry.tags))].sort((a, b) =>
+    a.localeCompare(b, "ja"),
+  );
+  return `<form class="filters" role="search">
+  <input type="search" name="q" aria-label="キーワードで検索" placeholder="検索" autocomplete="off" />
+  <div class="pills" role="group" aria-label="絞り込み">
+    ${kinds.length > 1 ? kinds.map((kind) => pill("kind", kind, CATEGORY_LABELS[kind])).join("\n") : ""}
+    ${tags.map((tag) => pill("tag", tag, `#${tag}`)).join("\n")}
+  </div>
+</form>`;
+}
+
+export function indexPage(site, entries) {
+  return page(site, {
+    title: "Artifacts | くらず",
+    description: "くらずのなんでも置き場",
+    path: "/",
+    script: "index.js",
+    headScript: "morph.js",
+    body: `<header class="masthead">
+  <div class="inner">
+    ${backLink(PORTFOLIO, "krz-tech.net に戻る")}
+    <h1>${renderCrown()}ARTIFACTS</h1>
+    <p>なんでも置き場</p>
+    ${filters(entries)}
+  </div>
+</header>
+<main class="inner">
+  <p class="status" role="status"></p>
+  ${entries.length ? "" : '<p class="empty">Coming Soon(´・ω・｀)</p>'}
+  <ul class="cards" data-search="${site.assets}/search.json">
+${entries.map(card).join("\n")}
+  </ul>
+</main>`,
+  });
+}
+
+function nestHeadings(headings) {
+  const root = { level: 0, children: [] };
+  const ancestors = [root];
+  for (const heading of headings) {
+    const node = { ...heading, children: [] };
+    while (ancestors.at(-1).level >= node.level) ancestors.pop();
+    ancestors.at(-1).children.push(node);
+    ancestors.push(node);
+  }
+  return root.children;
+}
+
+function headingList(nodes) {
+  if (!nodes.length) return "";
+  const items = nodes.map(
+    ({ id, text, children }) =>
+      `<li><a href="#${encodeURIComponent(id)}">${escapeHtml(text)}</a>${headingList(children)}</li>`,
+  );
+  return `<ul>${items.join("")}</ul>`;
+}
+
+export function tableOfContents(headings) {
+  if (headings.length < 3) return "";
+  return `<nav class="toc" aria-label="目次"><p>目次</p>${headingList(nestHeadings(headings))}</nav>`;
+}
+
+function neighbors({ newer, older }) {
+  const link = (entry, label, className) =>
+    entry
+      ? `<a class="${className}" href="${pathOf(entry)}"><span>${label}</span>${escapeHtml(entry.title)}</a>`
+      : "";
+  if (!newer && !older) return "";
+  return `<nav class="neighbors" aria-label="前後の記事">${link(newer, "NEWER", "newer")}${link(older, "OLDER", "older")}</nav>`;
+}
+
+export function articlePage(site, entry, around) {
+  const tags = entry.tags.map(
+    (tag) => `<a class="pill" href="/?tag=${encodeURIComponent(tag)}">#${escapeHtml(tag)}</a>`,
+  );
+  return page(site, {
+    title: `${entry.title} | Artifacts`,
+    description: entry.excerpt,
+    path: pathOf(entry),
+    image: thumbnailUrl(entry),
+    script: "article.js",
+    body: `<nav class="topbar inner">${backLink("/", "一覧に戻る")}</nav>
+<main data-mermaid="${site.mermaid}">
+  <article class="sheet">
+    <header>
+      ${time(entry.date)} ${draftBadge(entry)}
+      <h1>${escapeHtml(entry.title)}</h1>
+      <div class="pills">${tags.join("")}<button type="button" class="pill" data-copy-link>リンクをコピー</button></div>
+    </header>
+    ${tableOfContents(entry.headings)}
+    <div class="prose">
+${entry.html}
+    </div>
+  </article>
+  ${neighbors(around)}
+</main>`,
+  });
+}
+
+export function notFoundPage(site) {
+  return page(site, {
+    title: "404 | Artifacts",
+    body: `<main class="inner not-found">
+  <h1>404</h1>
+  <p>ここには何も置いてないみたい。</p>
+  ${backLink("/", "一覧に戻る")}
+</main>`,
+  });
+}
+
+export function feed(entries) {
+  const items = entries.map(
+    (entry) => `<item>
+<title>${escapeHtml(entry.title)}</title>
+<link>${ORIGIN}${pathOf(entry)}</link>
+<guid>${ORIGIN}${pathOf(entry)}</guid>
+<pubDate>${new Date(`${entry.date}T00:00:00+09:00`).toUTCString()}</pubDate>
+<description>${escapeHtml(entry.excerpt)}</description>
+</item>`,
+  );
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel>
+<title>Artifacts | くらず</title>
+<link>${ORIGIN}/</link>
+<description>くらずのなんでも置き場</description>
+<language>ja</language>
+${items.join("\n")}
+</channel></rss>
+`;
+}
+
+export function sitemap(entries) {
+  const urls = ["/", ...entries.map(pathOf)].map(
+    (path) => `<url><loc>${ORIGIN}${path}</loc></url>`,
+  );
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urls.join("\n")}
+</urlset>
+`;
+}
+
+export const robots = () => `User-agent: *\nAllow: /\nSitemap: ${ORIGIN}/sitemap.xml\n`;

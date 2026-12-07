@@ -1,0 +1,47 @@
+async function copy(button, text) {
+  const label = button.textContent;
+  button.disabled = true;
+  try {
+    await navigator.clipboard.writeText(text);
+    button.textContent = "コピーしました";
+  } catch {
+    button.textContent = "コピーできませんでした";
+  }
+  setTimeout(() => {
+    button.textContent = label;
+    button.disabled = false;
+  }, 1500);
+}
+
+function cameFromIndex() {
+  const { navigation } = window;
+  const previous = navigation?.entries()[navigation.currentEntry.index - 1];
+  return previous?.url && new URL(previous.url).pathname === "/";
+}
+
+document.querySelector(".home").addEventListener("click", (event) => {
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || !cameFromIndex()) return;
+  event.preventDefault();
+  history.back();
+});
+
+const linkButton = document.querySelector("[data-copy-link]");
+linkButton.addEventListener("click", () => copy(linkButton, location.origin + location.pathname));
+
+for (const pre of document.querySelectorAll("pre.shiki")) {
+  const block = document.createElement("div");
+  block.className = "code-block";
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "copy-code";
+  button.textContent = "コピー";
+  button.addEventListener("click", () => copy(button, pre.textContent));
+  pre.replaceWith(block);
+  block.append(pre, button);
+}
+
+if (document.querySelector("pre.mermaid")) {
+  const { default: mermaid } = await import(document.querySelector("main").dataset.mermaid);
+  mermaid.initialize({ startOnLoad: false, theme: "neutral" });
+  await mermaid.run({ querySelector: "pre.mermaid", suppressErrors: true });
+}
