@@ -7,6 +7,8 @@ export const INDEX_SHARE_IMAGE = "_og.png";
 
 export const pathOf = (entry) => `/${encodePath(entry.slug)}/`;
 
+export const markdownPath = (entry) => `${entry.slug}.md`;
+
 export function shareImagePath(entry) {
   if (entry.thumbnail?.url) return null;
   return `_og/${entry.slug}.${entry.thumbnail ? "jpg" : "png"}`;

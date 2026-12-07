@@ -7,6 +7,7 @@ import { collectEntries } from "./entries.js";
 import { describeEntry } from "./describe.js";
 import { renderFooterLinks } from "./footerLinks.js";
 import { injectAtHeadStart } from "./html.js";
+import { absolutizeLinks } from "./markdownSource.js";
 import {
   renderEntryShareImage,
   renderIndexShareImage,
@@ -14,7 +15,10 @@ import {
 } from "./shareImage.js";
 import {
   INDEX_SHARE_IMAGE,
+  markdownPath,
   missingSocialTags,
+  ORIGIN,
+  pathOf,
   renderSocialTags,
   shareImagePath,
 } from "./social.js";
@@ -133,6 +137,9 @@ export async function generateSite({ root, content, includeDrafts }) {
     add(`${entry.slug}/index.html`, () =>
       entry.category === "html" ? publishHtml(site, entry) : articlePage(site, entry, around),
     );
+    if (entry.category === "md") {
+      add(markdownPath(entry), () => absolutizeLinks(entry.source, ORIGIN + pathOf(entry)));
+    }
     for (const file of entry.files) add(`${entry.slug}/${file.name}`, () => readFile(file.path));
     const photo = entry.thumbnail?.file?.path;
     if (photo) add(thumbnailPath(entry), () => fromImage(photo, renderThumbnail));

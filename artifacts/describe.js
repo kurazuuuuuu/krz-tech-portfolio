@@ -80,7 +80,7 @@ export async function describeEntry(entry) {
   const source = await readFile(entry.main.path, "utf8");
   const page =
     entry.category === "md"
-      ? await renderMarkdown(source)
+      ? { ...(await renderMarkdown(source)), source }
       : { ...readHtmlMetadata(source), source, text: htmlToText(source) };
   return {
     ...entry,
