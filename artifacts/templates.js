@@ -184,6 +184,16 @@ function neighbors({ newer, older }) {
   return `<nav class="neighbors" aria-label="前後の記事">${link(newer, "NEWER", "newer")}${link(older, "OLDER", "older")}</nav>`;
 }
 
+export function shareLinks(entry) {
+  const url = ORIGIN + pathOf(entry);
+  const intent = `https://x.com/intent/post?${new URLSearchParams({ text: entry.title, url })}`;
+  return [
+    '<button type="button" class="pill" data-share hidden>シェア</button>',
+    `<a class="pill" href="${escapeHtml(intent)}" target="_blank" rel="noopener">Xでポスト</a>`,
+    '<button type="button" class="pill" data-copy-link>リンクをコピー</button>',
+  ].join("");
+}
+
 export function articlePage(site, entry, around) {
   const tags = entry.tags.map(
     (tag) => `<a class="pill" href="/?tag=${encodeURIComponent(tag)}">#${escapeHtml(tag)}</a>`,
@@ -200,7 +210,7 @@ export function articlePage(site, entry, around) {
     <header>
       ${time(entry.date)} ${authorBadge(entry)} ${draftBadge(entry)}
       <h1>${escapeHtml(entry.title)}</h1>
-      <div class="pills">${tags.join("")}<button type="button" class="pill" data-copy-link>リンクをコピー</button></div>
+      <div class="pills">${tags.join("")}${shareLinks(entry)}</div>
     </header>
     ${authorNote(entry)}
     ${tableOfContents(entry.headings)}

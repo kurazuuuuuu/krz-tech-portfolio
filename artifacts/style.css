@@ -155,6 +155,10 @@ a {
   transition: background 0.18s ease;
 }
 
+.pill[hidden] {
+  display: none;
+}
+
 .pill:hover {
   background: var(--color-neon);
 }

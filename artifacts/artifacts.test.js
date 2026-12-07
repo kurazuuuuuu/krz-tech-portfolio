@@ -287,6 +287,15 @@ describe("generateSite", () => {
     expect(index.match(/class="author" data-author="ai"/g)).toHaveLength(2);
     expect(index.match(/data-filter="author"/g)).toHaveLength(2);
   });
+  it("記事にシェアボタンを置く", async () => {
+    await put("2026-01-01-a.md", `${MD_HUMAN}# A & B`);
+    const page = await (await generate()).get("a/index.html")();
+    expect(page).toContain("data-share hidden");
+    expect(page).toContain("data-copy-link");
+    expect(page).toContain(
+      'href="https://x.com/intent/post?text=A+%26+B&amp;url=https%3A%2F%2Fartifacts.krz-tech.net%2Fa%2F"',
+    );
+  });
   it("URLの重複を拒否する", async () => {
     await put("2026-01-01-a.md", `${MD_HUMAN}a`);
     await put("2026-01-02-a.md", `${MD_HUMAN}b`);

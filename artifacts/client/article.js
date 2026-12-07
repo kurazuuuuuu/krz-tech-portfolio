@@ -28,6 +28,19 @@ document.querySelector(".home").addEventListener("click", (event) => {
 const linkButton = document.querySelector("[data-copy-link]");
 linkButton.addEventListener("click", () => copy(linkButton, location.origin + location.pathname));
 
+const shareButton = document.querySelector("[data-share]");
+if (navigator.share) {
+  shareButton.hidden = false;
+  shareButton.addEventListener("click", () =>
+    navigator
+      .share({
+        title: document.querySelector("h1").textContent,
+        url: location.origin + location.pathname,
+      })
+      .catch(() => {}),
+  );
+}
+
 for (const pre of document.querySelectorAll("pre.shiki")) {
   const block = document.createElement("div");
   block.className = "code-block";
