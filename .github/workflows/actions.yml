@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   build:
-    runs-on: ci-krz-tech-portfolio
+    runs-on: ubuntu-latest
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
