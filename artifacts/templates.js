@@ -4,10 +4,13 @@ import { encodePath, escapeHtml } from "./html.js";
 import {
   entrySocialTags,
   indexSocialTags,
+  markdownPath,
+  modifiedDate,
   ORIGIN,
   pathOf,
   renderSocialTags,
   SITE_NAME,
+  structuredData,
 } from "./social.js";
 
 export const PORTFOLIO = "https://krz-tech.net/";
@@ -47,7 +50,10 @@ const authorBadge = ({ author }) =>
 const authorNote = ({ author }) =>
   author === "ai" ? '<p class="author-note">この記事はAIが書いています。</p>' : "";
 
-function page(site, { title, description = "", path, socialTags, script, headScript, body }) {
+function page(
+  site,
+  { title, description = "", path, socialTags, headTags = "", script, headScript, body },
+) {
   return `<!doctype html>
 <html lang="ja">
   <head>
@@ -57,6 +63,7 @@ function page(site, { title, description = "", path, socialTags, script, headScr
     <title>${escapeHtml(title)}</title>
     ${description ? `<meta name="description" content="${escapeHtml(description)}" />` : ""}
     ${path ? `${renderSocialTags(socialTags)}<link rel="canonical" href="${ORIGIN}${path}" />` : '<meta name="robots" content="noindex" />'}
+    ${headTags}
     <link rel="icon" href="/favicon.ico" />
     <link rel="alternate" type="application/rss+xml" title="${SITE_NAME}" href="/feed.xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -184,6 +191,9 @@ function neighbors({ newer, older }) {
   return `<nav class="neighbors" aria-label="前後の記事">${link(newer, "NEWER", "newer")}${link(older, "OLDER", "older")}</nav>`;
 }
 
+const markdownHeadTags = (entry) =>
+  `<link rel="alternate" type="text/markdown" href="${ORIGIN}/${encodePath(markdownPath(entry))}" />${structuredData(entry)}`;
+
 export function articlePage(site, entry, around) {
   const tags = entry.tags.map(
     (tag) => `<a class="pill" href="/?tag=${encodeURIComponent(tag)}">#${escapeHtml(tag)}</a>`,
@@ -193,6 +203,7 @@ export function articlePage(site, entry, around) {
     description: entry.excerpt,
     path: pathOf(entry),
     socialTags: entrySocialTags(entry),
+    headTags: entry.category === "md" ? markdownHeadTags(entry) : "",
     script: "article.js",
     body: `<nav class="topbar inner">${backLink("/", "一覧に戻る")}</nav>
 <main data-mermaid="${site.mermaid}">
@@ -246,9 +257,13 @@ ${items.join("\n")}
 }
 
 export function sitemap(entries) {
-  const urls = ["/", ...entries.map(pathOf)].map(
-    (path) => `<url><loc>${ORIGIN}${path}</loc></url>`,
-  );
+  const urls = [
+    `<url><loc>${ORIGIN}/</loc></url>`,
+    ...entries.map(
+      (entry) =>
+        `<url><loc>${ORIGIN}${pathOf(entry)}</loc><lastmod>${modifiedDate(entry)}</lastmod></url>`,
+    ),
+  ];
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.join("\n")}

@@ -9,6 +9,7 @@ const CONTENT_TYPES = {
   ".mjs": "text/javascript; charset=utf-8",
   ".json": "application/json; charset=utf-8",
   ".xml": "text/xml; charset=utf-8",
+  ".md": "text/plain; charset=utf-8",
   ".txt": "text/plain; charset=utf-8",
   ".svg": "image/svg+xml",
   ".png": "image/png",
@@ -27,6 +28,22 @@ const CONTENT_TYPES = {
 async function respond(files, req, res) {
   const { pathname } = new URL(req.url, "http://localhost");
   const path = decodeURIComponent(pathname).slice(1);
+  if (path.endsWith("/.md")) {
+    res.writeHead(301, { Location: pathname.replace(/\/\.md$/, ".md") }).end();
+    return;
+  }
+  const markdown = path.replace(/\/$/, ".md");
+  if (
+    path.endsWith("/") &&
+    files.has(markdown) &&
+    /text\/markdown/i.test(req.headers.accept ?? "")
+  ) {
+    const body = await files.get(markdown)();
+    res
+      .writeHead(200, { "Content-Type": "text/markdown; charset=utf-8", Vary: "Accept" })
+      .end(body);
+    return;
+  }
   if (files.has(`${path}/index.html`)) {
     res.writeHead(301, { Location: `${pathname}/` }).end();
     return;
