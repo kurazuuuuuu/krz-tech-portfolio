@@ -24,7 +24,7 @@ description: artifacts.krz-tech.net に記事・HTML作品・画像などを投�
 
 最新のmainから `post/<名前>` ブランチを切る。クラウドセッションが作業ブランチを指定しているなら、それを使う。
 
-`content/artifacts/` に、日本時間の今日の日付（`TZ=Asia/Tokyo date +%F`）を付けて置く。日付とURL名以外の設定は要らない。
+`content/artifacts/` に、日本時間の今日の日付（`TZ=Asia/Tokyo date +%F`）を付けて置く。記事とHTML作品には、次の「書き手」も必ず書く。
 
 | 置くもの                                             | 結果                                                         |
 | ---------------------------------------------------- | ------------------------------------------------------------ |
@@ -35,15 +35,18 @@ description: artifacts.krz-tech.net に記事・HTML作品・画像などを投�
 | `2026-12-07-name/index.html` + 素材                  | 複数ファイルの作品                                           |
 | `2026-12-07-name/` に `index` なし                   | 中のファイルを順に並べたページ                               |
 
-**Markdown**: 最初の `# 見出し` がタイトル、最初の段落が一覧の概要になる。見出しが3つ以上あると目次が付く。図は `mermaid` のコードブロックで描ける。タグは必要なときだけ先頭に書く。既存のタグを優先する。
+**書き手**: 読む人が安心できるように、AIと人のどちらが書いたかを `ai` か `human` で示す。書き忘れるとビルドが止まる。本文や作品をClaudeが書いたら、相談しながらでも `ai`。くらずさんが書いたものを、誤字や体裁だけ直したなら `human`。迷ったら聞く。`ai` を `human` と偽らない。画像やPDFなどを置くだけなら要らない。
+
+**Markdown**: 最初の `# 見出し` がタイトル、最初の段落が一覧の概要になる。見出しが3つ以上あると目次が付く。図は `mermaid` のコードブロックで描ける。先頭に書き手を必ず書く。タグは必要なときだけ足し、既存のタグを優先する。
 
 ```markdown
 ---
+author: ai
 tags: [kubernetes, メモ]
 ---
 ```
 
-**HTML**: 1ファイルで動くように作る。`<title>` と `<meta name="description">` が一覧に出る。タグは `<meta name="keywords" content="a, b">`。左上の戻るボタンが作品と重なるときは `<meta name="artifacts-back-offset" content="0 80">` でずらす（右と下が正のpx、各±200まで、既定は0 0）。戻るボタンや画面遷移の動き自体が邪魔な作品だけ `<meta name="artifacts" content="no-back">` を入れる。
+**HTML**: 1ファイルで動くように作る。`<title>` と `<meta name="description">` が一覧に出る。書き手は `<meta name="artifacts-author" content="ai">`、タグは `<meta name="keywords" content="a, b">`。左上の戻るボタンが作品と重なるときは `<meta name="artifacts-back-offset" content="0 80">` でずらす（右と下が正のpx、各±200まで、既定は0 0）。戻るボタンや画面遷移の動き自体が邪魔な作品だけ `<meta name="artifacts" content="no-back">` を入れる。
 
 **サムネイル**: フォルダ内の `thumbnail.webp` などが最優先で、無ければ記事の最初の画像やHTMLの `og:image` が使われる。どれも無ければ拡張子の大きな表示になり、それも立派な見た目なので無理に作らない。
 
@@ -77,7 +80,7 @@ node scripts/preview-artifact.mjs 2026-12-07-name.md /tmp/preview.html
 - プレビューでは外部フォントやMermaidの図が出ないことがある。本番では出るので、そう伝える。
 - 複数ファイルのHTML作品は、隣のJSやCSSがプレビューに入らない。
 
-リンクと一緒に、タイトル、URL（`https://artifacts.krz-tech.net/<名前>/`）、迷った点だけを短く伝える。
+リンクと一緒に、タイトル、書き手（AI / Human）、URL（`https://artifacts.krz-tech.net/<名前>/`）、迷った点だけを短く伝える。
 
 ## 4. 確認が取れるまで直す
 

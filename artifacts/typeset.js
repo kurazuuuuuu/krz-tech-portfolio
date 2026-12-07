@@ -120,6 +120,8 @@ export async function loadTypesetter(root) {
     return `<path d="${paths.join("")}" fill="${fill}"/>`;
   }
 
+  const dotoAdvance = (char) => (doto.charToGlyph(char).advanceWidth / doto.unitsPerEm) * DOTO_GRID;
+
   function dots(value) {
     let offset = 0;
     const centers = [];
@@ -133,10 +135,15 @@ export async function loadTypesetter(root) {
         };
         centers.push({ column: offset + middle("x"), row: middle("y") });
       }
-      offset += (glyph.advanceWidth / doto.unitsPerEm) * DOTO_GRID;
+      offset += dotoAdvance(char);
     }
     return centers;
   }
 
-  return { supported, measure, fit, textPath, dots };
+  const dotsWidth = (value) =>
+    [...value]
+      .filter((char) => doto.charToGlyphIndex(char) > 0)
+      .reduce((width, char) => width + dotoAdvance(char), 0);
+
+  return { supported, measure, fit, textPath, dots, dotsWidth };
 }

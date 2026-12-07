@@ -1,7 +1,8 @@
 const normalize = (text) => text.normalize("NFKC").toLowerCase();
 
-export function matches(entry, { q, kind, tag }) {
+export function matches(entry, { q, kind, author, tag }) {
   if (kind && entry.kind !== kind) return false;
+  if (author && entry.author !== author) return false;
   if (tag && !entry.tags.includes(tag)) return false;
   const text = normalize(entry.text);
   return normalize(q)
@@ -14,6 +15,7 @@ export function readFilter(search) {
   return {
     q: params.get("q") ?? "",
     kind: params.get("kind") ?? "",
+    author: params.get("author") ?? "",
     tag: params.get("tag") ?? "",
   };
 }

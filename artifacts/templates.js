@@ -1,3 +1,4 @@
+import { AUTHOR_LABELS } from "./author.js";
 import { renderCrown } from "./crown.js";
 import { encodePath, escapeHtml } from "./html.js";
 import {
@@ -40,6 +41,12 @@ const time = (date) => `<time datetime="${date}">${date.replaceAll("-", ".")}</t
 
 const draftBadge = (entry) => (entry.draft ? '<span class="draft">下書き</span>' : "");
 
+const authorBadge = ({ author }) =>
+  author ? `<span class="author" data-author="${author}">${AUTHOR_LABELS[author]}</span>` : "";
+
+const authorNote = ({ author }) =>
+  author === "ai" ? '<p class="author-note">この記事はAIが書いています。</p>' : "";
+
 function page(site, { title, description = "", path, socialTags, script, headScript, body }) {
   return `<!doctype html>
 <html lang="ja">
@@ -80,11 +87,11 @@ function card(entry) {
   const tags = entry.tags.length
     ? `<p class="card-tags">${entry.tags.map((tag) => `<span>#${escapeHtml(tag)}</span>`).join(" ")}</p>`
     : "";
-  return `<li data-slug="${escapeHtml(entry.slug)}" data-kind="${entry.category}" data-tags="${escapeHtml(JSON.stringify(entry.tags))}"><article class="card">
+  return `<li data-slug="${escapeHtml(entry.slug)}" data-kind="${entry.category}" data-author="${entry.author ?? ""}" data-tags="${escapeHtml(JSON.stringify(entry.tags))}"><article class="card">
   ${media}
   <header>
     <h2><a class="card-link" href="${pathOf(entry)}">${escapeHtml(entry.title)}</a></h2>
-    ${time(entry.date)} ${draftBadge(entry)}
+    ${time(entry.date)} ${authorBadge(entry)} ${draftBadge(entry)}
   </header>
   ${entry.excerpt ? `<p class="excerpt">${escapeHtml(entry.excerpt)}</p>` : ""}
   ${tags}
@@ -98,6 +105,9 @@ function filters(entries) {
   const kinds = Object.keys(CATEGORY_LABELS).filter((kind) =>
     entries.some((entry) => entry.category === kind),
   );
+  const authors = Object.keys(AUTHOR_LABELS).filter((author) =>
+    entries.some((entry) => entry.author === author),
+  );
   const tags = [...new Set(entries.flatMap((entry) => entry.tags))].sort((a, b) =>
     a.localeCompare(b, "ja"),
   );
@@ -105,6 +115,7 @@ function filters(entries) {
   <input type="search" name="q" aria-label="キーワードで検索" placeholder="検索" autocomplete="off" />
   <div class="pills" role="group" aria-label="絞り込み">
     ${kinds.length > 1 ? kinds.map((kind) => pill("kind", kind, CATEGORY_LABELS[kind])).join("\n") : ""}
+    ${authors.length > 1 ? authors.map((author) => pill("author", author, AUTHOR_LABELS[author])).join("\n") : ""}
     ${tags.map((tag) => pill("tag", tag, `#${tag}`)).join("\n")}
   </div>
 </form>`;
@@ -187,10 +198,11 @@ export function articlePage(site, entry, around) {
 <main data-mermaid="${site.mermaid}">
   <article class="sheet">
     <header>
-      ${time(entry.date)} ${draftBadge(entry)}
+      ${time(entry.date)} ${authorBadge(entry)} ${draftBadge(entry)}
       <h1>${escapeHtml(entry.title)}</h1>
       <div class="pills">${tags.join("")}<button type="button" class="pill" data-copy-link>リンクをコピー</button></div>
     </header>
+    ${authorNote(entry)}
     ${tableOfContents(entry.headings)}
     <div class="prose">
 ${entry.html}
