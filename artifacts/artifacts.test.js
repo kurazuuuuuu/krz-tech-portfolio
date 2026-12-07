@@ -337,7 +337,7 @@ describe("generateSite", () => {
     expect(page).toContain("data-share hidden");
     expect(page).toContain("data-copy-link");
     expect(page).toContain(
-      'href="https://x.com/intent/post?text=A+%26+B&amp;url=https%3A%2F%2Fartifacts.krz-tech.net%2Fa%2F"',
+      'href="https://x.com/intent/post?text=A+%26+B%0Ahttps%3A%2F%2Fartifacts.krz-tech.net%2Fa%2F"',
     );
   });
   it("Markdown記事だけ原文を出し、HTMLから案内する", async () => {

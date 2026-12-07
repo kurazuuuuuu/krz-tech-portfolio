@@ -211,7 +211,7 @@ const ICONS = {
 
 export function shareLinks(entry) {
   const url = ORIGIN + pathOf(entry);
-  const intent = `https://x.com/intent/post?${new URLSearchParams({ text: entry.title, url })}`;
+  const intent = `https://x.com/intent/post?${new URLSearchParams({ text: `${entry.title}\n${url}` })}`;
   return `<div class="share" role="group" aria-label="この記事をシェア">
   <button type="button" class="share-button" data-share hidden aria-label="シェア" title="シェア">${ICONS.share}</button>
   <a class="share-button" href="${escapeHtml(intent)}" target="_blank" rel="noopener" aria-label="Xでポスト" title="Xでポスト">${ICONS.x}</a>
