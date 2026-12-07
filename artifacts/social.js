@@ -1,4 +1,4 @@
-import { encodePath, escapeHtml } from "./html.js";
+import { encodePath, escapeHtml, isRemote } from "./html.js";
 import { SHARE_IMAGE } from "./shareImage.js";
 
 export const SITE_NAME = "Krz-Tech Artifacts";
@@ -12,19 +12,20 @@ export function shareImagePath(entry) {
   return `_og/${entry.slug}.${entry.thumbnail ? "jpg" : "png"}`;
 }
 
-function shareImageUrl(entry) {
+function shareImage(entry) {
   const path = shareImagePath(entry);
-  return path ? `${ORIGIN}/${encodePath(path)}` : entry.thumbnail.url;
+  return path
+    ? { url: `${ORIGIN}/${encodePath(path)}`, ...SHARE_IMAGE }
+    : { url: entry.thumbnail.url };
 }
 
-function imageTags(url, alt) {
-  const isGenerated = url.startsWith(`${ORIGIN}/`);
+function imageTags({ url, width, height }, alt) {
   return [
     ["og:image", url],
-    ...(isGenerated
+    ...(width
       ? [
-          ["og:image:width", String(SHARE_IMAGE.width)],
-          ["og:image:height", String(SHARE_IMAGE.height)],
+          ["og:image:width", String(width)],
+          ["og:image:height", String(height)],
         ]
       : []),
     ["og:image:alt", alt],
@@ -50,7 +51,7 @@ export const indexSocialTags = (title, description) =>
     title,
     description,
     path: "/",
-    image: `${ORIGIN}/${INDEX_SHARE_IMAGE}`,
+    image: { url: `${ORIGIN}/${INDEX_SHARE_IMAGE}`, ...SHARE_IMAGE },
   });
 
 export const entrySocialTags = (entry) => [
@@ -59,15 +60,16 @@ export const entrySocialTags = (entry) => [
     title: entry.title,
     description: entry.excerpt,
     path: pathOf(entry),
-    image: shareImageUrl(entry),
+    image: shareImage(entry),
   }),
   ["article:published_time", `${entry.date}T00:00:00+09:00`],
 ];
 
 export function missingSocialTags(entry) {
   const written = new Set(entry.metaNames);
-  return entrySocialTags(entry).filter(
-    ([name]) => !written.has(name) && !(name.startsWith("og:image") && written.has("og:image")),
+  const hasUsableImage = Boolean(entry.image) && isRemote(entry.image);
+  return entrySocialTags(entry).filter(([name]) =>
+    name.startsWith("og:image") ? !hasUsableImage : !written.has(name),
   );
 }
 

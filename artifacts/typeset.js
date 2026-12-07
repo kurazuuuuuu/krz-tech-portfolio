@@ -1,11 +1,10 @@
-import { readFile } from "node:fs/promises";
+import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import opentype from "opentype.js";
 
-const FONT_FILES = {
-  text: "zen-maru-gothic/files/zen-maru-gothic-japanese-700-normal.woff",
-  doto: "doto/files/doto-latin-900-normal.woff",
-};
+const TEXT_DIRECTORY = "zen-maru-gothic/files";
+const TEXT_MAIN = "zen-maru-gothic-japanese-700-normal.woff";
+const DOTO = "doto/files/doto-latin-900-normal.woff";
 const NO_LINE_START =
   /^[、。，．・：；！？!?,.:;)\]}）」』】〉》”’ーぁぃぅぇぉっゃゅょァィゥェォッャュョ々〜～…%]/u;
 const NO_LINE_END = /[([{（「『【〈《“‘]$/u;
@@ -15,6 +14,14 @@ const DOTO_GRID = 10;
 async function loadFont(root, file) {
   const bytes = await readFile(join(root, "node_modules/@fontsource", file));
   return opentype.parse(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength));
+}
+
+async function loadTextFonts(root) {
+  const names = await readdir(join(root, "node_modules/@fontsource", TEXT_DIRECTORY));
+  const fallbacks = names.filter((name) => name.endsWith("-700-normal.woff") && name !== TEXT_MAIN);
+  return Promise.all(
+    [TEXT_MAIN, ...fallbacks].map((name) => loadFont(root, `${TEXT_DIRECTORY}/${name}`)),
+  );
 }
 
 const PATH_POINTS = { M: [""], L: [""], Q: ["1", ""], C: ["1", "2", ""], Z: [] };
@@ -54,16 +61,23 @@ function splitWords(text) {
 }
 
 export async function loadTypesetter(root) {
-  const text = await loadFont(root, FONT_FILES.text);
-  const doto = await loadFont(root, FONT_FILES.doto);
+  const textFonts = await loadTextFonts(root);
+  const doto = await loadFont(root, DOTO);
+
+  const fontFor = (char) => textFonts.find((font) => font.charToGlyphIndex(char) > 0);
+  const fontOrDefault = (char) => fontFor(char) ?? textFonts[0];
 
   const supported = (value) =>
-    [...value.normalize("NFC").replace(/\s+/g, " ")]
-      .filter((char) => text.charToGlyphIndex(char) > 0)
+    [...value.normalize("NFC").replaceAll("～", "〜").replace(/\s+/g, " ")]
+      .filter(fontFor)
       .join("")
+      .replace(/ +/g, " ")
       .trim();
 
-  const advance = (char) => text.charToGlyph(char).advanceWidth / text.unitsPerEm;
+  const advance = (char) => {
+    const font = fontOrDefault(char);
+    return font.charToGlyph(char).advanceWidth / font.unitsPerEm;
+  };
   const measure = (value, size) =>
     [...value].reduce((width, char) => width + advance(char), 0) * size;
 
@@ -84,12 +98,12 @@ export async function loadTypesetter(root) {
     return lines.map((line) => line.trim());
   }
 
-  function fit(value, { sizes, width, maxLines }) {
-    for (const size of sizes) {
+  function fit(value, { steps, width }) {
+    for (const { size, maxLines } of steps) {
       const lines = wrap(value, size, width);
       if (lines.length <= maxLines) return { size, lines };
     }
-    const size = sizes.at(-1);
+    const { size, maxLines } = steps.at(-1);
     const lines = wrap(value, size, width).slice(0, maxLines);
     let last = [...lines.at(-1)];
     while (last.length && measure(last.join("") + ELLIPSIS, size) > width) last = last.slice(0, -1);
@@ -99,7 +113,7 @@ export async function loadTypesetter(root) {
   function textPath(value, { x, y, size, fill }) {
     let cursor = x;
     const paths = [...value].map((char) => {
-      const path = pathData(text.charToGlyph(char).getPath(cursor, y, size));
+      const path = pathData(fontOrDefault(char).charToGlyph(char).getPath(cursor, y, size));
       cursor += advance(char) * size;
       return path;
     });

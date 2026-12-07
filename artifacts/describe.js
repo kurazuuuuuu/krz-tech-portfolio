@@ -1,9 +1,7 @@
 import { readFile, stat } from "node:fs/promises";
 import { posix } from "node:path";
-import { encodePath, escapeHtml, htmlToText, readHtmlMetadata } from "./html.js";
+import { encodePath, escapeHtml, htmlToText, isRemote, readHtmlMetadata } from "./html.js";
 import { renderCode, renderMarkdown } from "./markdown.js";
-
-const isRemote = (url) => /^https?:\/\//.test(url);
 
 function formatSize(bytes) {
   if (bytes < 1024) return `${bytes} B`;

@@ -78,7 +78,10 @@ function publishHtml(site, entry) {
   if (!backButton) return source;
   const socialTags = renderSocialTags(missingSocialTags(entry));
   const backScript = `<script src="${site.assets}/back.js" data-x="${backOffset.x}" data-y="${backOffset.y}"></script>`;
-  return injectAtHeadStart(source, socialTags + FULLSCREEN_MORPH + backScript);
+  return injectAtHeadStart(
+    source,
+    '<meta charset="utf-8" />' + socialTags + FULLSCREEN_MORPH + backScript,
+  );
 }
 
 export async function generateSite({ root, content, includeDrafts }) {

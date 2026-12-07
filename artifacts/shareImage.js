@@ -14,6 +14,11 @@ const COLORS = {
   background: "#f3fbf6",
   surface: "#ffffff",
 };
+const TITLE_STEPS = [
+  { size: 68, maxLines: 2 },
+  { size: 60, maxLines: 2 },
+  { size: 52, maxLines: 3 },
+];
 const DOT_RADIUS = 0.45;
 const CAP_ROWS = 7;
 
@@ -88,8 +93,8 @@ export async function renderEntryShareImage(root, { title, slug, date, extension
   const right = CARD.x + CARD.width - CARD.padding;
   const bottom = CARD.y + CARD.height - CARD.padding;
   const { size, lines } = typesetter.fit(
-    typesetter.supported(title) || typesetter.supported(slug),
-    { sizes: [68, 60, 52], width: right - left, maxLines: 3 },
+    typesetter.supported(title) || typesetter.supported(slug) || "Artifacts",
+    { steps: TITLE_STEPS, width: right - left },
   );
   const lineHeight = size * 1.28;
   const titlePaths = lines.map((line, index) =>

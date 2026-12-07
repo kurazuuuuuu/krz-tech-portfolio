@@ -1,9 +1,13 @@
+import MarkdownIt from "markdown-it";
+
+const { unescapeAll } = new MarkdownIt().utils;
 const ESCAPES = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" };
-const ENTITIES = { amp: "&", lt: "<", gt: ">", quot: '"', "#39": "'", nbsp: " " };
 
 export const escapeHtml = (text) => text.replace(/[&<>"]/g, (char) => ESCAPES[char]);
 
-const decode = (text) => text.replace(/&(amp|lt|gt|quot|#39|nbsp);/g, (_, name) => ENTITIES[name]);
+const decode = (text) => text.replace(/&#?\w+;/g, (entity) => unescapeAll(entity));
+
+export const isRemote = (url) => /^https?:\/\//.test(url);
 
 export const encodePath = (path) => path.split("/").map(encodeURIComponent).join("/");
 
@@ -37,13 +41,16 @@ export function parseBackOffset(text = "") {
 export function readHtmlMetadata(html) {
   const meta = {};
   const options = [];
-  for (const [tag] of html.matchAll(/<meta\b(?:"[^"]*"|'[^']*'|[^>"'])*>/gi)) {
+  const visible = html.replace(/<!--[\s\S]*?-->/g, "");
+  for (const [tag] of visible.matchAll(/<meta\b(?:"[^"]*"|'[^']*'|[^>"'])*>/gi)) {
     const { name, property, content } = readAttributes(tag);
-    const key = (name ?? property)?.toLowerCase();
-    if (key && content) meta[key] ??= content;
-    if (key === "artifacts" && content) options.push(...content.toLowerCase().split(/[\s,]+/));
+    if (!content) continue;
+    for (const key of [name, property]) {
+      if (key) meta[key.toLowerCase()] ??= content;
+    }
+    if (name?.toLowerCase() === "artifacts") options.push(...content.toLowerCase().split(/[\s,]+/));
   }
-  const title = /<title[^>]*>([\s\S]*?)<\/title>/i.exec(html)?.[1];
+  const title = /<title[^>]*>([\s\S]*?)<\/title>/i.exec(visible)?.[1];
   return {
     title: title && decode(title).trim(),
     excerpt: meta.description ?? "",
