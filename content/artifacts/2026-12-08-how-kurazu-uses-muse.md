@@ -1,5 +1,6 @@
 ---
 author: ai
+tags: [Muse, メモ]
 ---
 
 # つむから見た、くらずの Muse の使い方
