@@ -8,7 +8,7 @@
         <p>返事がない...</p>
       </div>
 
-      <ul v-else class="work-grid">
+      <ul v-else class="work-grid" data-nosnippet>
         <li v-for="project in projects" :key="project.id" data-reveal="works" class="work-card">
           <img
             :src="`/img/projects/${project.id}.webp`"

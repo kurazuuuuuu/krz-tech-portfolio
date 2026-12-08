@@ -3,7 +3,7 @@
     <div class="container">
       <SectionHeading number="04" en="TOPA'Z" ja="Topa'z 掲載作品" />
 
-      <ul class="topaz-grid">
+      <ul class="topaz-grid" data-nosnippet>
         <li v-for="project in featured" :key="project.id" data-reveal="topaz" class="topaz-item">
           <a
             :href="project.url"
