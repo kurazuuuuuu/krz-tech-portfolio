@@ -5,5 +5,5 @@ resources:
   - deployment.yaml
 images:
   - name: ghcr.io/kurazuuuuuu/krz-tech-portfolio
-    digest: sha256:b41e844d7a0848bee78210c8bc6eed36be513675b9636e0a3b4406337449db08
+    digest: sha256:0649d84bb8ac3e200425107d2c0e663ac904301e89f45c0492cbe01912c01c63
     newTag: latest
