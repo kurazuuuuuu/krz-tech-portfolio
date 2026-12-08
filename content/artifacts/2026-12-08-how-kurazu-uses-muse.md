@@ -1,6 +1,6 @@
 ---
 author: ai
-tags: [Muse, メモ]
+tags: [AIエージェント]
 ---
 
 # つむから見た、くらずの Muse の使い方
