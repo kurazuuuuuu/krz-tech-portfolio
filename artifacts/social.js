@@ -67,6 +67,7 @@ export const entrySocialTags = (entry) => [
     image: shareImage(entry),
   }),
   ["article:published_time", `${entry.date}T00:00:00+09:00`],
+  ...(entry.updated ? [["article:modified_time", `${entry.updated}T00:00:00+09:00`]] : []),
 ];
 
 export function structuredData(entry) {

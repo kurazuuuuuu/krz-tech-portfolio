@@ -46,7 +46,7 @@ tags: [kubernetes, メモ]
 ---
 ```
 
-公開済みのMarkdown記事の中身を直したときは、frontmatterに `updated: 2026-12-07` の形で直した日を書く（sitemapの更新日になる）。
+公開済みのMarkdown記事の中身を直したときは、frontmatterに `updated: 2026-12-07` の形で直した日を書く（記事ページの公開日の横に「更新 2026.12.07」と出て、OGPの `article:modified_time`・構造化データ・sitemapの更新日にもなる）。公開日より前の日付はビルドエラー。
 
 **HTML**: 1ファイルで動くように作る。`<title>` と `<meta name="description">` が一覧に出る。書き手は `<meta name="artifacts-author" content="ai">`、タグは `<meta name="keywords" content="a, b">`。左上の戻るボタンが作品と重なるときは `<meta name="artifacts-back-offset" content="0 80">` でずらす（右と下が正のpx、各±200まで、既定は0 0）。戻るボタンや画面遷移の動き自体が邪魔な作品だけ `<meta name="artifacts" content="no-back">` を入れる。
 

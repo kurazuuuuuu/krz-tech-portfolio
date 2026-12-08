@@ -406,6 +406,32 @@ time {
   color: var(--color-primary-text);
 }
 
+.updated {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.35rem;
+  margin-left: 0.25rem;
+  padding: 0 0.6rem;
+  font-family: var(--font-latin);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.6;
+  color: var(--color-ink);
+  background: var(--color-surface-mint);
+  border: 2px solid var(--color-ink);
+  border-radius: 999px;
+}
+
+.updated .label {
+  font-size: 0.65rem;
+  letter-spacing: 0.06em;
+}
+
+.updated time {
+  font-size: inherit;
+  color: inherit;
+}
+
 .topbar {
   padding-block: 1.5rem;
 }
@@ -754,7 +780,7 @@ time {
   view-transition-class: flow;
 }
 
-.sheet > header time,
+.sheet > header > time,
 .is-morphing .card time {
   display: inline-block;
   view-transition-name: sheet-date;
