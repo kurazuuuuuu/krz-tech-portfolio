@@ -1,16 +1,17 @@
 <!doctype html>
 <html lang="ja">
   <head>
-    <title>Krz-Tech Portfolio</title>
+    <title>くらず / Kurazu | Krz-Tech Portfolio</title>
     <meta charset="UTF-8" />
     <meta
       name="description"
-      content="くらず / Kurazuのポートフォリオサイト。Backend & Infrastructure Engineer"
+      content="くらず（Kurazu）のポートフォリオサイト。福岡を拠点にするバックエンド & インフラエンジニア（情報系専門学校 29卒）。自宅 Kubernetes や Proxmox VE の運用、ハッカソンでの制作物、Topa'z 掲載作品などを紹介しています。"
     />
-    <meta name="keywords" content="くらず,krz-tech,VR,XR,Python,JavaScript,Linux,Network" />
+    <meta name="keywords" content="くらず,Kurazu,krz-tech,VR,XR,Python,JavaScript,Linux,Network" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="canonical" href="https://krz-tech.net/" />
 
-    <meta property="og:title" content="Krz-Tech Portfolio" />
+    <meta property="og:title" content="くらず / Kurazu | Krz-Tech Portfolio" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://krz-tech.net/" />
     <meta property="og:image" content="https://krz-tech.net/img/ogp.webp" />
@@ -20,16 +21,16 @@
     <meta property="og:image:alt" content="Krz-Tech Portfolio — くらず / Kurazu" />
     <meta
       property="og:description"
-      content="くらず / Kurazuのポートフォリオサイト。Backend & Infrastructure Engineer"
+      content="くらず（Kurazu）のポートフォリオサイト。福岡を拠点にするバックエンド & インフラエンジニア（情報系専門学校 29卒）。自宅 Kubernetes や Proxmox VE の運用、ハッカソンでの制作物、Topa'z 掲載作品などを紹介しています。"
     />
     <meta property="og:site_name" content="Krz-Tech Portfolio" />
     <meta property="og:locale" content="ja_JP" />
 
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Krz-Tech Portfolio" />
+    <meta name="twitter:title" content="くらず / Kurazu | Krz-Tech Portfolio" />
     <meta
       name="twitter:description"
-      content="くらず / Kurazuのポートフォリオサイト。Backend & Infrastructure Engineer"
+      content="くらず（Kurazu）のポートフォリオサイト。福岡を拠点にするバックエンド & インフラエンジニア（情報系専門学校 29卒）。自宅 Kubernetes や Proxmox VE の運用、ハッカソンでの制作物、Topa'z 掲載作品などを紹介しています。"
     />
     <meta name="twitter:image" content="https://krz-tech.net/img/ogp.webp" />
     <meta name="twitter:image:alt" content="Krz-Tech Portfolio — くらず / Kurazu" />
@@ -40,6 +41,55 @@
       rel="stylesheet"
     />
     <link rel="icon" href="img/favicon.ico" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://krz-tech.net/#website",
+            "url": "https://krz-tech.net/",
+            "name": "Krz-Tech Portfolio",
+            "alternateName": ["くらず / Kurazu", "krz-tech.net"],
+            "inLanguage": "ja",
+            "publisher": { "@id": "https://krz-tech.net/#person" }
+          },
+          {
+            "@type": "ProfilePage",
+            "@id": "https://krz-tech.net/#profilepage",
+            "url": "https://krz-tech.net/",
+            "name": "くらず / Kurazu | Krz-Tech Portfolio",
+            "isPartOf": { "@id": "https://krz-tech.net/#website" },
+            "mainEntity": { "@id": "https://krz-tech.net/#person" }
+          },
+          {
+            "@type": "Person",
+            "@id": "https://krz-tech.net/#person",
+            "name": "くらず",
+            "alternateName": ["Kurazu", "KURAZU", "krz"],
+            "url": "https://krz-tech.net/",
+            "image": "https://krz-tech.net/img/icon.webp",
+            "jobTitle": "Backend & Infrastructure Engineer",
+            "homeLocation": { "@type": "Place", "name": "Fukuoka, Japan" },
+            "knowsAbout": [
+              "Backend",
+              "Infrastructure",
+              "Kubernetes",
+              "Proxmox VE",
+              "Linux",
+              "Network"
+            ],
+            "sameAs": [
+              "https://twitter.com/kurazu_vrc",
+              "https://x.com/kurazu_vrc",
+              "https://github.com/kurazuuuuuu",
+              "https://zenn.dev/krz_tech",
+              "https://artifacts.krz-tech.net/"
+            ]
+          }
+        ]
+      }
+    </script>
   </head>
   <body>
     <div id="app"></div>
