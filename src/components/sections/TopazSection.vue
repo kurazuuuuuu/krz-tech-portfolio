@@ -56,7 +56,7 @@
 
       <div data-reveal class="topaz-more">
         <a
-          :href="topaz.profileUrl"
+          :href="topazProfileUrl"
           class="topaz-more-link"
           target="_blank"
           rel="noopener noreferrer"
@@ -73,52 +73,24 @@
 import { computed } from "vue";
 import { IconArrowUpRight, IconExternalLink, IconFlag, IconTrophy } from "@tabler/icons-vue";
 import SectionHeading from "../SectionHeading.vue";
-import topaz from "../../data/topaz.json";
-import { featuredTopazTitles } from "../../data/topazFeatured.js";
-import { topazOverrides } from "../../data/topazOverrides.js";
+import { featuredTopazProjects, topazProfileUrl } from "../../utils/topazFeatured.js";
 import { convertWithTechIcons } from "../../utils/techIcons.js";
 
 /*
  * Topa'z の API は CORS ヘッダーを返さないのでブラウザからは叩けない。
  */
-const yearMonthFormat = new Intl.DateTimeFormat("ja-JP", {
-  timeZone: "Asia/Tokyo",
-  year: "numeric",
-  month: "2-digit",
-});
-
-const toYearMonth = (iso) => {
-  const parts = Object.fromEntries(
-    yearMonthFormat.formatToParts(new Date(iso)).map(({ type, value }) => [type, value]),
-  );
-  return `${parts.year}.${parts.month}`;
-};
-
-const featured = computed(() => {
-  const byTitle = new Map(topaz.projects.map((project) => [project.title, project]));
-
-  return featuredTopazTitles.flatMap((title) => {
-    const project = byTitle.get(title);
-    if (!project) {
+const featured = computed(() =>
+  featuredTopazProjects({
+    onMissing: (title) => {
       if (import.meta.env.DEV) {
         console.warn(`[TopazSection] topaz.json に「${title}」の作品がありません`);
       }
-      return [];
-    }
-
-    const override = topazOverrides[title] ?? {};
-
-    return [
-      {
-        ...project,
-        hackathonName: override.hackathon || project.hackathon?.name || "",
-        award: override.award || "",
-        yearMonth: toYearMonth(project.createdAt),
-        technologies: project.technologies.map(convertWithTechIcons),
-      },
-    ];
-  });
-});
+    },
+  }).map((project) => ({
+    ...project,
+    technologies: project.technologies.map(convertWithTechIcons),
+  })),
+);
 </script>
 
 <style scoped>
