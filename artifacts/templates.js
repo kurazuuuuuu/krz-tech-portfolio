@@ -47,6 +47,9 @@ const updatedBadge = ({ date, updated }) =>
     ? `<span class="updated" title="更新日"><span class="label">UPDATED</span>${time(updated)}</span>`
     : "";
 
+const pinnedBadge = (entry) =>
+  entry.pinned ? '<span class="pinned" title="固定表示">PINNED</span>' : "";
+
 const draftBadge = (entry) => (entry.draft ? '<span class="draft">下書き</span>' : "");
 
 const authorBadge = ({ author }) =>
@@ -91,7 +94,7 @@ ${body}
 `;
 }
 
-function card(entry) {
+function card(entry, order) {
   const thumbnail = thumbnailUrl(entry);
   const media = thumbnail
     ? `<div class="media has-image"><img src="${escapeHtml(thumbnail)}" alt="" width="800" height="450" loading="lazy" decoding="async" /><span class="extension">.${escapeHtml(entry.extension)}</span></div>`
@@ -99,11 +102,11 @@ function card(entry) {
   const tags = entry.tags.length
     ? `<p class="card-tags">${entry.tags.map((tag) => `<span>#${escapeHtml(tag)}</span>`).join(" ")}</p>`
     : "";
-  return `<li data-slug="${escapeHtml(entry.slug)}" data-kind="${entry.category}" data-author="${entry.author ?? ""}" data-tags="${escapeHtml(JSON.stringify(entry.tags))}"><article class="card">
+  return `<li data-slug="${escapeHtml(entry.slug)}" data-order="${order}"${entry.pinned ? " data-pinned" : ""} data-kind="${entry.category}" data-author="${entry.author ?? ""}" data-tags="${escapeHtml(JSON.stringify(entry.tags))}"><article class="card">
   ${media}
   <header>
     <h2><a class="card-link" href="${pathOf(entry)}">${escapeHtml(entry.title)}</a></h2>
-    ${time(entry.date)} ${authorBadge(entry)} ${draftBadge(entry)}
+    ${pinnedBadge(entry)} ${time(entry.date)} ${authorBadge(entry)} ${draftBadge(entry)}
   </header>
   ${entry.excerpt ? `<p class="excerpt">${escapeHtml(entry.excerpt)}</p>` : ""}
   ${tags}
@@ -133,6 +136,13 @@ function filters(entries) {
 </form>`;
 }
 
+// 一覧の既定の並び。ピン留めした記事を上に固定し、それぞれの中は新しい順のまま。
+// 絞り込み中はピン留めを無視して order（新しい順）に戻す（client/index.js）。
+export const pinnedFirst = (entries) =>
+  entries
+    .map((entry, order) => ({ entry, order }))
+    .sort((a, b) => Number(b.entry.pinned) - Number(a.entry.pinned) || a.order - b.order);
+
 export function indexPage(site, entries) {
   const title = SITE_NAME;
   const description = "くらずのなんでも置き場";
@@ -155,7 +165,9 @@ export function indexPage(site, entries) {
   <p class="status" role="status"></p>
   ${entries.length ? "" : '<p class="empty">Coming Soon(´・ω・｀)</p>'}
   <ul class="cards" data-search="${site.assets}/search.json">
-${entries.map(card).join("\n")}
+${pinnedFirst(entries)
+  .map(({ entry, order }) => card(entry, order))
+  .join("\n")}
   </ul>
 </main>`,
   });

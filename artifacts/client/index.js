@@ -14,6 +14,7 @@ function searchableText(card) {
 const entries = [...list.children].map((element) => ({
   element,
   slug: element.dataset.slug,
+  order: Number(element.dataset.order),
   kind: element.dataset.kind,
   author: element.dataset.author,
   tags: JSON.parse(element.dataset.tags),
@@ -26,12 +27,20 @@ for (const [index, { element }] of entries.entries()) {
   element.style.setProperty("--card-name", `card-${index}`);
 }
 
+// サーバーはピン留めを上にした並びで出す。絞り込み中はピン留めを無視して新しい順に戻す。
+const pinnedOrder = entries.map(({ element }) => element);
+const dateOrder = entries.toSorted((a, b) => a.order - b.order).map(({ element }) => element);
+let filtering = false;
+
 const filter = readFilter(location.search);
 let searchIndex;
 let currentTransition;
 
 function showVisibleCards() {
   for (const entry of entries) entry.element.hidden = !entry.visible;
+  const order = filtering ? dateOrder : pinnedOrder;
+  if (order.some((element, index) => list.children[index] !== element)) list.append(...order);
+  list.classList.toggle("is-filtered", filtering);
 }
 
 function animateCards() {
@@ -52,7 +61,9 @@ function animateCards() {
 
 function apply({ animate = true } = {}) {
   let count = 0;
-  let changed = false;
+  const query = writeFilter(filter);
+  let changed = Boolean(query) !== filtering;
+  filtering = Boolean(query);
   for (const entry of entries) {
     const visible = matches(entry, filter);
     changed ||= visible !== entry.visible;
@@ -64,7 +75,6 @@ function apply({ animate = true } = {}) {
   for (const pill of pills) {
     pill.setAttribute("aria-pressed", String(filter[pill.dataset.filter] === pill.dataset.value));
   }
-  const query = writeFilter(filter);
   status.textContent = query ? (count ? `${count}件` : "見つかりませんでした") : "";
   history.replaceState(history.state, "", location.pathname + query + location.hash);
 }

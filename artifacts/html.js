@@ -59,6 +59,7 @@ export function readHtmlMetadata(html) {
     tags: splitList(meta.keywords),
     author: parseAuthor(meta["artifacts-author"]),
     draft: options.includes("draft"),
+    pinned: options.includes("pinned"),
     metaNames: Object.keys(meta),
     backButton: !options.includes("no-back"),
     backOffset: parseBackOffset(meta["artifacts-back-offset"]),
