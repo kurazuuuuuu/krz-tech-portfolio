@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>くらずの持ち物一覧</title>
+<meta name="description" content="くらずが持っている機材の一覧。コンピュータ、モバイル、オーディオ、周辺機器など全23点。">
+<meta name="keywords" content="機材一覧, ガジェット">
+<meta name="artifacts-author" content="ai">
+<meta property="og:title" content="くらずの持ち物一覧">
+<meta property="og:description" content="くらずが持っている機材の一覧。コンピュータ、モバイル、オーディオ、周辺機器など全23点。">
+<meta property="og:image" content="macbook-pro-14-m6.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Doto:ROND,wght@0..100,100..900&family=Zen+Maru+Gothic:wght@500;700;900&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --font-body:"Poppins","Zen Maru Gothic",sans-serif;
+  --font-display:"Doto","Poppins",monospace;
+  --color-bg:#f3fbf6;
+  --color-primary:#4fcf72;
+  --color-primary-deep:#1f8f45;
+  --color-primary-text:#1a7a3b;
+  --color-neon:#8cff7a;
+  --color-surface:#ffffff;
+  --color-surface-mint:#dff3ea;
+  --color-ink:#16241b;
+  --color-ink-sub:#4a5f52;
+  --card-radius:14px;
+  --card-shadow:6px 6px 0 var(--color-primary);
+  --card-shadow-hover:3px 3px 0 var(--color-primary);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:var(--font-body);
+  font-weight:500;
+  line-height:1.8;
+  color:var(--color-ink);
+  background-color:var(--color-bg);
+  background-image:radial-gradient(rgb(79 207 114 / 0.22) 2px, transparent 2.2px);
+  background-size:18px 18px;
+}
+::selection{background:var(--color-primary)}
+a{color:var(--color-primary-text)}
+:focus-visible{outline:3px solid var(--color-primary-deep);outline-offset:3px}
+.wrap{max-width:48rem;margin:0 auto;padding:4.5rem 1rem 5rem}
+@media (min-width:640px){.wrap{padding-left:1.5rem;padding-right:1.5rem}}
+.masthead{margin-bottom:1.75rem}
+.masthead .kicker{
+  font-family:var(--font-display);
+  font-variation-settings:"ROND" 100,"wght" 900;
+  font-size:1rem;letter-spacing:.14em;color:var(--color-primary-deep);margin:0 0 .25rem;
+}
+.masthead h1{
+  font-family:"Zen Maru Gothic",sans-serif;font-weight:900;
+  font-size:clamp(1.9rem,6vw,2.6rem);line-height:1.3;margin:0;
+}
+.masthead .intro{margin:.6rem 0 0;color:var(--color-ink-sub)}
+.summary{
+  position:relative;overflow:hidden;
+  background:var(--color-surface);border:2px solid var(--color-ink);
+  border-radius:var(--card-radius);box-shadow:var(--card-shadow);
+  padding:1.6rem 1.25rem 1.25rem;margin-bottom:2.5rem;
+  transition:translate .18s ease, box-shadow .18s ease;
+}
+.summary:hover{translate:3px 3px;box-shadow:var(--card-shadow-hover)}
+.summary::before{content:"";position:absolute;inset:0 0 auto;height:.5rem;background:var(--color-primary)}
+.summary-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.summary .label{font-size:.875rem;font-weight:700;color:var(--color-ink-sub);margin:0}
+.summary .amount{
+  font-family:var(--font-display);font-variation-settings:"ROND" 100,"wght" 900;
+  font-size:clamp(1.5rem,5vw,1.9rem);line-height:1.25;margin:.15rem 0 0;
+}
+.summary .sub{font-family:var(--font-display);font-size:.75rem;color:var(--color-ink-sub);margin:.1rem 0 0}
+section{margin-top:1.5rem}
+.cat-head{display:flex;align-items:baseline;gap:.5rem;margin:0 0 .75rem}
+.cat-pill{
+  background:var(--color-surface-mint);border:2px solid var(--color-ink);
+  border-radius:999px;padding:.25rem .9rem;font-size:1rem;font-weight:900;line-height:1.5;
+}
+.cat-count{font-family:var(--font-display);font-size:.875rem;font-weight:700;color:var(--color-ink-sub)}
+.grid{display:grid;gap:1.25rem}
+@media (min-width:640px){.grid{grid-template-columns:1fr 1fr}}
+.card{
+  background:var(--color-surface);border:2px solid var(--color-ink);
+  border-radius:var(--card-radius);box-shadow:var(--card-shadow);
+  padding:1rem;transition:translate .18s ease, box-shadow .18s ease;
+}
+.card:hover{translate:3px 3px;box-shadow:var(--card-shadow-hover)}
+.card-top{display:flex;gap:.75rem}
+.thumb{
+  width:72px;height:72px;flex-shrink:0;object-fit:cover;
+  border:2px solid var(--color-ink);border-radius:10px;background:var(--color-surface-mint);
+}
+.card-main{min-width:0;flex:1}
+.card h3{font-size:1rem;font-weight:700;line-height:1.45;margin:0}
+.alias{margin-left:.5rem;font-size:.875rem;font-weight:500;color:var(--color-ink-sub)}
+.chips{display:flex;flex-wrap:wrap;gap:.375rem;margin-top:.375rem}
+.chip{
+  border:2px solid var(--color-ink);border-radius:999px;
+  padding:.05rem .55rem;font-size:.75rem;font-weight:700;line-height:1.6;
+  background:var(--color-surface);color:var(--color-primary-text);
+}
+.chip-warn{background:var(--color-ink);color:var(--color-neon)}
+.chip-muted{color:var(--color-ink-sub)}
+.price{
+  font-family:var(--font-display);font-variation-settings:"ROND" 100,"wght" 900;
+  font-size:1.125rem;line-height:1.2;margin:.4rem 0 0;
+}
+.specbox{border:2px solid var(--color-ink);border-radius:var(--card-radius);overflow:hidden;margin-top:.75rem}
+.specbox-head{
+  margin:0;padding:.2rem .75rem;font-size:.75rem;font-weight:900;letter-spacing:.08em;
+  background:var(--color-surface-mint);color:var(--color-primary-deep);
+  border-bottom:2px solid var(--color-ink);
+}
+.specbox table{width:100%;border-collapse:collapse;font-size:.875rem;line-height:1.6}
+.specbox th,.specbox td{padding:.35rem .75rem;text-align:left;vertical-align:top}
+.specbox th{width:38%;font-weight:700;color:var(--color-ink-sub)}
+.specbox tr+tr th,.specbox tr+tr td{border-top:1px solid rgb(22 36 27 / 0.18)}
+.specbox td{overflow-wrap:anywhere}
+.note{margin:.5rem 0 0;font-size:.875rem;line-height:1.7;color:var(--color-ink-sub)}
+.card-foot{margin-top:.75rem}
+.link-pill{
+  display:inline-flex;align-items:center;min-height:2rem;
+  border:2px solid var(--color-ink);border-radius:999px;background:var(--color-surface);
+  padding:.1rem .8rem;font-size:.875rem;font-weight:700;text-decoration:none;
+  color:var(--color-primary-text);transition:background .18s ease;
+}
+.link-pill:hover{background:var(--color-neon)}
+@media (prefers-reduced-motion: reduce){
+  .card,.summary{transition:none}
+  .card:hover,.summary:hover{translate:none}
+}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="masthead">
+    <p class="kicker">GEAR LIST</p>
+    <h1>くらずの持ち物一覧</h1>
+    <p class="intro">くらずが持っている機材の一覧です。</p>
+  </header>
+
+  <div class="summary" aria-label="金額サマリー">
+    <div class="summary-grid">
+      <div>
+        <p class="label">持ってる機材の総額</p>
+        <p class="amount">¥1,651,072</p>
+        <p class="sub">全23点（価格が入っている16点の合計）</p>
+      </div>
+      <div>
+        <p class="label">欲しいもの合計</p>
+        <p class="amount">―</p>
+        <p class="sub">全0点</p>
+      </div>
+    </div>
+  </div>
+
+<section aria-label="コンピュータ">
+  <h2 class="cat-head"><span class="cat-pill" style="color:#1a7a3b">コンピュータ</span><span class="cat-count">7点</span></h2>
+  <div class="grid">
+<article class="card">
+  <div class="card-top"><img class="thumb" src="macbook-pro-14-m6.webp" alt="MacBook Pro 14インチ（スペースブラック）の天板" width="72" height="72" loading="lazy" decoding="async"><div class="card-main">
+    <h3>MacBook Pro 14インチ（M6）</h3>
+    <div class="chips"><span class="chip chip-owned">所有中</span><span class="chip chip-normal">メインの開発機</span></div>
+    <p class="price">¥394,800</p>
+  </div></div>
+  <div class="specbox"><p class="specbox-head">スペック</p><table><tbody><tr><th scope="row">メモリ</th><td>32GB</td></tr><tr><th scope="row">SSD</th><td>1TB</td></tr><tr><th scope="row">カラー</th><td>スペースブラック</td></tr><tr><th scope="row">キーボード</th><td>US配列</td></tr><tr><th scope="row">同梱アダプター</th><td>70W</td></tr><tr><th scope="row">価格</th><td>¥394,800</td></tr><tr><th scope="row">入手</th><td>2026-11-07、Apple福岡で受取</td></tr></tbody></table></div>
+  <p class="note">AppleCare+（月額¥1,880）に加入中。ファンは1基。</p>
+  <div class="card-foot"><a class="link-pill" href="https://www.apple.com/jp/macbook-pro/liquid-retina-xdr-display/specs/" target="_blank" rel="noopener noreferrer">公式スペック ↗</a></div>
+</article>
+<article class="card">
+  <div class="card-top"><img class="thumb" src="macbook-pro-14-m1max.webp" alt="MacBook Pro（14インチ, 2021）" width="72" height="72" loading="lazy" decoding="async"><div class="card-main">
+    <h3>MacBook Pro 14インチ（M1 Max）<span class="alias">KMacbook Max</span></h3>
+    <div class="chips"><span class="chip chip-owned">所有中</span><span class="chip chip-normal">自宅常駐サーバー</span></div>
+    <p class="price">¥200,000</p>
+  </div></div>
+  <div class="specbox"><p class="specbox-head">スペック</p><table><tbody><tr><th scope="row">GPU</th><td>32コアGPU版</td></tr><tr><th scope="row">メモリ</th><td>64GB</td></tr><tr><th scope="row">SSD</th><td>1TB</td></tr><tr><th scope="row">価格</th><td>¥200,000 で入手</td></tr></tbody></table></div>
+  <p class="note">ローカルLLMサーバー、Orca ADE などの常駐サービス用。</p>
+  <div class="card-foot"><a class="link-pill" href="https://support.apple.com/ja-jp/111902" target="_blank" rel="noopener noreferrer">公式スペック ↗</a></div>
+</article>
+<article class="card">
+  <div class="card-top"><div class="card-main">
+    <h3>ゲーミングPC</h3>
+    <div class="chips"><span class="chip chip-owned">所有中</span></div>
+    
+  </div></div>
+  <div class="specbox"><p class="specbox-head">スペック</p><table><tbody><tr><th scope="row">CPU</th><td>Ryzen 7 7800X3D</td></tr><tr><th scope="row">メモリ</th><td>64GB</td></tr><tr><th scope="row">GPU</th><td>GeForce RTX 4070 Ti SUPER</td></tr><tr><th scope="row">OS</th><td>Windows</td></tr></tbody></table></div>
+  <p class="note">ほぼVR専用で、月数回起動。</p>
+  
+</article>
+<article class="card">
+  <div class="card-top"><div class="card-main">
+    <h3>Proxmox ノード<span class="alias">zen</span></h3>
+    <div class="chips"><span class="chip chip-owned">所有中</span></div>
+    
+  </div></div>
+  <div class="specbox"><p class="specbox-head">スペック</p><table><tbody><tr><th scope="row">CPU</th><td>Ryzen 9 3900</td></tr><tr><th scope="row">メモリ</th><td>64GB</td></tr></tbody></table></div>
+  
+  
+</article>
+<article class="card">
+  <div class="card-top"><div class="card-main">
+    <h3>Proxmox ノード<span class="alias">xpsサーバー</span></h3>
+    <div class="chips"><span class="chip chip-owned">所有中</span></div>
+    
+  </div></div>
+  <div class="specbox"><p class="specbox-head">スペック</p><table><tbody><tr><th scope="row">CPU</th><td>Core i7-6700</td></tr><tr><th scope="row">メモリ</th><td>32GB</td></tr><tr><th scope="row">ストレージ</th><td>2TB ＋ 512GB（ミラーRAID）＋ 512GB 単ディスク</td></tr></tbody></table></div>
+  <p class="note">ストレージ集約先。VMディスクはネットワーク経由でここに置く。</p>
+  
+</article>
+<article class="card">
+  <div class="card-top"><div class="card-main">
+    <h3>Proxmox ノード（Celeron 機）</h3>
+    <div class="chips"><span class="chip chip-owned">所有中</span></div>
+    
+  </div></div>
+  <div class="specbox"><p class="specbox-head">スペック</p><table><tbody><tr><th scope="row">CPU</th><td>Celeron N4000</td></tr><tr><th scope="row">メモリ</th><td>8GB</td></tr></tbody></table></div>
+  
+  
+</article>
+<article class="card">
+  <div class="card-top"><img class="thumb" src="macbook-pro-14-m4.webp" alt="MacBook Pro（14インチ, M4, 2024）" width="72" height="72" loading="lazy" decoding="async"><div class="card-main">
+    <h3>MacBook Pro 14インチ（M4）</h3>
+    <div class="chips"><span class="chip chip-owned">所有中</span><span class="chip chip-warn">売却準備中</span></div>
+    
+  </div></div>
+  <div class="specbox"><p class="specbox-head">スペック</p><table><tbody><tr><th scope="row">メモリ</th><td>16GB</td></tr><tr><th scope="row">SSD</th><td>512GB</td></tr><tr><th scope="row">カラー</th><td>スペースブラック</td></tr><tr><th scope="row">キーボード</th><td>US配列</td></tr><tr><th scope="row">バッテリー</th><td>充放電回数 74回 / 最大容量 100%</td></tr><tr><th scope="row">売却</th><td>¥182,000 で成約（2026-11-17、メルカリ）</td></tr></tbody></table></div>
+  <p class="note">天板の Apple ロゴに小さな割れあり（機能に無関係の外装傷、出品時は写真で明記）。</p>
+  <div class="card-foot"><a class="link-pill" href="https://support.apple.com/ja-jp/121552" target="_blank" rel="noopener noreferrer">公式スペック ↗</a></div>
+</article>
+  </div>
+</section>
+<section aria-label="モバイル">
+  <h2 class="cat-head"><span class="cat-pill" style="color:#1f8f45">モバイル</span><span class="cat-count">5点</span></h2>
+  <div class="grid">
+<article class="card">
+  <div class="card-top"><img class="thumb" src="galaxy-z-flip8.webp" alt="Galaxy Z Flip8（グラファイト）" width="72" height="72" loading="lazy" decoding="async"><div class="card-main">
+    <h3>Galaxy Z Flip8</h3>
+    <div class="chips"><span class="chip chip-owned">所有中</span><span class="chip chip-normal">メインのスマホ</span></div>
+    <p class="price">¥210,552</p>
+  </div></div>
+  <div class="specbox"><p class="specbox-head">スペック</p><table><tbody><tr><th scope="row">チップ</th><td>Snapdragon 8 Elite Gen 5 for Galaxy</td></tr><tr><th scope="row">メインディスプレイ</th><td>約6.9インチ</td></tr><tr><th scope="row">カバー画面</th><td>約4.1インチ フレックスウィンドウ</td></tr><tr><th scope="row">メモリ</th><td>12 GB</td></tr><tr><th scope="row">ストレージ</th><td>256 GB / 512 GB</td></tr><tr><th scope="row">カメラ</th><td>広角 約5,000万画素 ＋ 超広角 約1,200万画素、フロント 約1,000万画素</td></tr><tr><th scope="row">バッテリー</th><td>4,300 mAh（動画再生 最大31時間）</td></tr><tr><th scope="row">防水・防塵</th><td>IP48</td></tr><tr><th scope="row">サイズ・質量</th><td>開いた厚さ 約6.1 mm、約180 g</td></tr><tr><th scope="row">OS</th><td>One UI 9</td></tr><tr><th scope="row">価格</th><td>¥210,552（ペイディ12回払いの総額）</td></tr><tr><th scope="row">支払い</th><td>ペイディ12回払い、月 ¥17,546（2027年7月まで）</td></tr></tbody></table></div>
+  
+  <div class="card-foot"><a class="link-pill" href="https://www.samsung.com/jp/smartphones/galaxy-z-flip8/" target="_blank" rel="noopener noreferrer">公式スペック ↗</a></div>
+</article>
+<article class="card">
+  <div class="card-top"><img class="thumb" src="iphone-16-pro-max.webp" alt="iPhone 16 Pro Max の4色" width="72" height="72" loading="lazy" decoding="async"><div class="card-main">
+    <h3>iPhone 16 Pro Max</h3>
+    <div class="chips"><span class="chip chip-owned">所有中</span></div>
+    <p class="price">¥189,800</p>
+  </div></div>
+  <div class="specbox"><p class="specbox-head">スペック</p><table><tbody><tr><th scope="row">チップ</th><td>A18 Pro</td></tr><tr><th scope="row">ディスプレイ</th><td>6.9インチ Super Retina XDR OLED、ProMotion 最大120 Hz、2868 × 1320</td></tr><tr><th scope="row">カメラ</th><td>48MP Fusion ＋ 48MP 超広角 ＋ 12MP 5倍望遠</td></tr><tr><th scope="row">動画</th><td>4K Dolby Vision 最大120 fps、ProRes</td></tr><tr><th scope="row">バッテリー</th><td>ビデオ再生 最大33時間</td></tr><tr><th scope="row">素材</th><td>チタニウム</td></tr><tr><th scope="row">接続</th><td>USB-C（USB 3）</td></tr><tr><th scope="row">質量</th><td>227 g</td></tr><tr><th scope="row">価格</th><td>¥189,800（256GB・発売時価格）</td></tr></tbody></table></div>
+  <p class="note">サブ回線入り。写真撮影用にも使う。</p>
+  <div class="card-foot"><a class="link-pill" href="https://support.apple.com/ja-jp/121032" target="_blank" rel="noopener noreferrer">公式スペック ↗</a></div>
+</article>
+<article class="card">
+  <div class="card-top"><div class="card-main">
+    <h3>Pixel 8a</h3>
+    <div class="chips"><span class="chip chip-owned">所有中</span></div>
+    <p class="price">¥72,600</p>
+  </div></div>
+  <div class="specbox"><p class="specbox-head">スペック</p><table><tbody><tr><th scope="row">チップ</th><td>Google Tensor G3</td></tr><tr><th scope="row">ディスプレイ</th><td>6.1インチ Actua OLED、最大120 Hz、ピーク輝度 2,000 nit</td></tr><tr><th scope="row">カメラ</th><td>64MP 広角（OIS）＋ 13MP 超広角、フロント 13MP</td></tr><tr><th scope="row">バッテリー</th><td>4,492 mAh</td></tr><tr><th scope="row">防水・防塵</th><td>IP67</td></tr><tr><th scope="row">質量</th><td>189 g</td></tr><tr><th scope="row">価格</th><td>¥72,600（128GB・Google ストア価格）</td></tr></tbody></table></div>
+  
+  
+</article>
+<article class="card">
+  <div class="card-top"><img class="thumb" src="ipad-pro-11-m4.webp" alt="iPad Pro（M4）" width="72" height="72" loading="lazy" decoding="async"><div class="card-main">
+    <h3>iPad Pro 11インチ（M4）</h3>
+    <div class="chips"><span class="chip chip-owned">所有中</span></div>
+    <p class="price">¥168,800</p>
+  </div></div>
+  <div class="specbox"><p class="specbox-head">スペック</p><table><tbody><tr><th scope="row">チップ</th><td>M4</td></tr><tr><th scope="row">ディスプレイ</th><td>11インチ Ultra Retina XDR（タンデム OLED）、ProMotion</td></tr><tr><th scope="row">ストレージ</th><td>256GB</td></tr><tr><th scope="row">メモリ</th><td>8GB</td></tr><tr><th scope="row">接続</th><td>USB-C（Thunderbolt / USB 4）</td></tr><tr><th scope="row">対応ペンシル</th><td>Apple Pencil Pro</td></tr><tr><th scope="row">バッテリー</th><td>最大容量 91% / 充電上限 80% に設定</td></tr><tr><th scope="row">価格</th><td>¥168,800（256GB Wi-Fi・発売時価格）</td></tr></tbody></table></div>
+  
+  <div class="card-foot"><a class="link-pill" href="https://support.apple.com/ja-jp/119892" target="_blank" rel="noopener noreferrer">公式スペック ↗</a></div>
+</article>
+<article class="card">
+  <div class="card-top"><img class="thumb" src="ipad-mini.webp" alt="iPad mini（スペースグレイ）の前面と背面" width="72" height="72" loading="lazy" decoding="async"><div class="card-main">
+    <h3>iPad mini（A20 Pro）</h3>
+    <div class="chips"><span class="chip chip-owned">所有中</span></div>
+    <p class="price">¥127,800</p>
+  </div></div>
+  <div class="specbox"><p class="specbox-head">スペック</p><table><tbody><tr><th scope="row">チップ</th><td>A20 Pro</td></tr><tr><th scope="row">ディスプレイ</th><td>8.5インチ Super Retina XDR</td></tr><tr><th scope="row">ストレージ</th><td>256GB</td></tr><tr><th scope="row">接続</th><td>Wi-Fi（Wi-Fi 7）</td></tr><tr><th scope="row">対応ペンシル</th><td>Apple Pencil Pro</td></tr><tr><th scope="row">価格</th><td>¥127,800（256GB Wi-Fi・標準ガラス、学生・教職員価格。通常価格 ¥136,800）</td></tr><tr><th scope="row">入手</th><td>2026-12-02、Apple福岡で受取</td></tr><tr><th scope="row">購入日</th><td>2026-12-02</td></tr></tbody></table></div>
+  <p class="note">AppleCare+ に加入。ケースなしで使用。</p>
+  
+</article>
+  </div>
+</section>
+<section aria-label="オーディオ">
+  <h2 class="cat-head"><span class="cat-pill" style="color:#16241b">オーディオ</span><span class="cat-count">3点</span></h2>
+  <div class="grid">
+<article class="card">
+  <div class="card-top"><img class="thumb" src="shure-mv7x.webp" alt="Shure MV7X マイク" width="72" height="72" loading="lazy" decoding="async"><div class="card-main">
+    <h3>Shure MV7X</h3>
+    <div class="chips"><span class="chip chip-owned">所有中</span></div>
+    <p class="price">¥31,900</p>
+  </div></div>
+  <div class="specbox"><p class="specbox-head">スペック</p><table><tbody><tr><th scope="row">形式</th><td>ダイナミック型（ムービングコイル）</td></tr><tr><th scope="row">指向特性</th><td>単一指向性（カーディオイド）</td></tr><tr><th scope="row">周波数特性</th><td>50 Hz ～ 16,000 Hz</td></tr><tr><th scope="row">感度</th><td>-55 dBV/Pa（1.78 mV）@ 1 kHz</td></tr><tr><th scope="row">出力インピーダンス</th><td>252 Ω @ 1 kHz</td></tr><tr><th scope="row">接続</th><td>XLR</td></tr><tr><th scope="row">マウント</th><td>5/8インチ 27ねじ</td></tr><tr><th scope="row">質量</th><td>550 g</td></tr><tr><th scope="row">価格</th><td>¥31,900（メーカー希望小売価格）</td></tr></tbody></table></div>
+  <p class="note">プリアンプを挟んで AG03Mk2 へ接続。</p>
+  <div class="card-foot"><a class="link-pill" href="https://www.shure.com/ja-JP/products/microphones/mv7x" target="_blank" rel="noopener noreferrer">公式スペック ↗</a></div>
+</article>
+<article class="card">
+  <div class="card-top"><img class="thumb" src="yamaha-ag03mk2.webp" alt="Yamaha AG03MK2（ブラック）" width="72" height="72" loading="lazy" decoding="async"><div class="card-main">
+    <h3>Yamaha AG03Mk2</h3>
+    <div class="chips"><span class="chip chip-owned">所有中</span></div>
+    <p class="price">¥25,300</p>
+  </div></div>
+  <div class="specbox"><p class="specbox-head">スペック</p><table><tbody><tr><th scope="row">種別</th><td>3ch ライブストリーミングミキサー</td></tr><tr><th scope="row">USBオーディオ</th><td>2 IN / 2 OUT、最大 192 kHz / 24-bit（USB Audio Class 2.0）</td></tr><tr><th scope="row">ファンタム電源</th><td>+48 V（CH1）</td></tr><tr><th scope="row">CH1</th><td>60 mm フェーダー、マイクゲイン最大 +60 dB</td></tr><tr><th scope="row">CH2</th><td>Hi-Z 入力（ギター）</td></tr><tr><th scope="row">機能</th><td>LOOPBACK、ミュートボタン</td></tr><tr><th scope="row">DSPエフェクト</th><td>COMP / EQ、REVERB、AMP SIM</td></tr><tr><th scope="row">接続</th><td>USB-C（5 V DC、900 mA）、4極ミニ TRRS 入出力</td></tr><tr><th scope="row">サイズ・質量</th><td>129 × 202 × 63 mm、910 g</td></tr><tr><th scope="row">価格</th><td>¥25,300（実売参考・オープンプライス）</td></tr></tbody></table></div>
+  
+  <div class="card-foot"><a class="link-pill" href="https://jp.yamaha.com/audio/streaming-gaming/products/mixers/ag/ag03mk2/" target="_blank" rel="noopener noreferrer">公式スペック ↗</a></div>
+</article>
+<article class="card">
+  <div class="card-top"><img class="thumb" src="edifier-m60.webp" alt="Edifier M60 スピーカー（ペア）" width="72" height="72" loading="lazy" decoding="async"><div class="card-main">
+    <h3>Edifier M60</h3>
+    <div class="chips"><span class="chip chip-owned">所有中</span></div>
+    <p class="price">¥23,980</p>
+  </div></div>
+  <div class="specbox"><p class="specbox-head">スペック</p><table><tbody><tr><th scope="row">種別</th><td>デスクトップスピーカー（2ウェイ）</td></tr><tr><th scope="row">定格出力</th><td>合計 66 W RMS（中低音 18 W × 2 ＋ ツイーター 15 W × 2）</td></tr><tr><th scope="row">ドライバー</th><td>3インチ アルミダイヤフラム中低音 ＋ 1インチ シルクドームツイーター</td></tr><tr><th scope="row">再生周波数帯域</th><td>58 Hz ～ 40 kHz</td></tr><tr><th scope="row">SN比</th><td>85 dB(A) 以上</td></tr><tr><th scope="row">入力</th><td>Bluetooth 5.3 / USB-C / AUX（3.5 mm）</td></tr><tr><th scope="row">対応コーデック</th><td>SBC、LDAC（Hi-Res Audio 認証）</td></tr><tr><th scope="row">アンプ・DSP</th><td>TI製 Class-D アンプ、24 bit / 96 kHz DSP</td></tr><tr><th scope="row">サイズ・質量</th><td>100 × 168 × 147 mm（片側）、合計 3.07 kg</td></tr><tr><th scope="row">価格</th><td>¥23,980（公式価格）</td></tr></tbody></table></div>
+  
+  <div class="card-foot"><a class="link-pill" href="https://www.edifier.com/jp/p/computer-speakers/m60" target="_blank" rel="noopener noreferrer">公式スペック ↗</a></div>
+</article>
+  </div>
+</section>
+<section aria-label="周辺機器・その他">
+  <h2 class="cat-head"><span class="cat-pill" style="color:#4a5f52">周辺機器・その他</span><span class="cat-count">8点</span></h2>
+  <div class="grid">
+<article class="card">
+  <div class="card-top"><img class="thumb" src="anker-a210c.webp" alt="Anker Nano USB-C ハブ A210C" width="72" height="72" loading="lazy" decoding="async"><div class="card-main">
+    <h3>Anker Nano USB-C ハブ (10-in-1, 240Hz, Display) A210C</h3>
+    <div class="chips"><span class="chip chip-owned">所有中</span></div>
+    <p class="price">¥14,440</p>
+  </div></div>
+  <div class="specbox"><p class="specbox-head">スペック</p><table><tbody><tr><th scope="row">価格</th><td>¥14,440</td></tr><tr><th scope="row">購入</th><td>2026-11-09</td></tr></tbody></table></div>
+  <p class="note">ドッキング用にモニター、AG03Mk2、充電を集約。モニター出力には約100Wの給電が必要で、現在は手持ちの100W充電器を使用。LAN は未接続（ケーブル在庫なし）。</p>
+  <div class="card-foot"><a class="link-pill" href="https://www.ankerjapan.com/products/a210c" target="_blank" rel="noopener noreferrer">公式スペック ↗</a></div>
+</article>
+<article class="card">
+  <div class="card-top"><div class="card-main">
+    <h3>Lofree Flow Lite</h3>
+    <div class="chips"><span class="chip chip-owned">所有中</span><span class="chip chip-normal">メインキーボード</span></div>
+    <p class="price">¥17,600</p>
+  </div></div>
+  <div class="specbox"><p class="specbox-head">スペック</p><table><tbody><tr><th scope="row">配列</th><td>US配列</td></tr><tr><th scope="row">価格</th><td>¥17,600（Flow Lite 84・英語配列の公式価格）</td></tr></tbody></table></div>
+  
+  
+</article>
+<article class="card">
+  <div class="card-top"><img class="thumb" src="even-realities-g2.webp" alt="Even Realities G2 スマートグラス" width="72" height="72" loading="lazy" decoding="async"><div class="card-main">
+    <h3>Even Realities G2</h3>
+    <div class="chips"><span class="chip chip-owned">所有中</span></div>
+    <p class="price">¥99,800</p>
+  </div></div>
+  <div class="specbox"><p class="specbox-head">スペック</p><table><tbody><tr><th scope="row">種別</th><td>スマートグラス</td></tr><tr><th scope="row">価格</th><td>¥99,800（公式価格・度なし）</td></tr></tbody></table></div>
+  <p class="note">外出時（学校・外部イベント）のみ装着。</p>
+  <div class="card-foot"><a class="link-pill" href="https://www.evenrealities.com/smart-glasses" target="_blank" rel="noopener noreferrer">公式スペック ↗</a></div>
+</article>
+<article class="card">
+  <div class="card-top"><img class="thumb" src="cmf-watch-pro-2.webp" alt="CMF Watch Pro 2" width="72" height="72" loading="lazy" decoding="async"><div class="card-main">
+    <h3>CMF Watch Pro 2</h3>
+    <div class="chips"><span class="chip chip-owned">所有中</span></div>
+    <p class="price">¥11,000</p>
+  </div></div>
+  <div class="specbox"><p class="specbox-head">スペック</p><table><tbody><tr><th scope="row">種別</th><td>スマートウォッチ</td></tr><tr><th scope="row">価格</th><td>¥11,000（公式価格）</td></tr></tbody></table></div>
+  <p class="note">父親からもらったもの。</p>
+  <div class="card-foot"><a class="link-pill" href="https://jp.nothing.tech/products/cmf-watch-pro-2" target="_blank" rel="noopener noreferrer">公式スペック ↗</a></div>
+</article>
+<article class="card">
+  <div class="card-top"><div class="card-main">
+    <h3>OMKUY 140W 6ポート充電器</h3>
+    <div class="chips"><span class="chip chip-owned">所有中</span></div>
+    
+  </div></div>
+  <div class="specbox"><p class="specbox-head">スペック</p><table><tbody><tr><th scope="row">出力</th><td>140W / 6ポート</td></tr><tr><th scope="row">購入</th><td>2025-04-19</td></tr></tbody></table></div>
+  
+  
+</article>
+<article class="card">
+  <div class="card-top"><div class="card-main">
+    <h3>Keychron テンキーレスキーボード ×2</h3>
+    <div class="chips"><span class="chip chip-owned">所有中</span><span class="chip chip-muted">以前使用</span></div>
+    
+  </div></div>
+  <div class="specbox"><p class="specbox-head">スペック</p><table><tbody><tr><th scope="row">台数</th><td>2台</td></tr></tbody></table></div>
+  
+  
+</article>
+<article class="card">
+  <div class="card-top"><img class="thumb" src="raspberry-pi-4b.webp" alt="Raspberry Pi 4 Model B 基板" width="72" height="72" loading="lazy" decoding="async"><div class="card-main">
+    <h3>Raspberry Pi 4B</h3>
+    <div class="chips"><span class="chip chip-owned">所有中</span></div>
+    <p class="price">¥20,900</p>
+  </div></div>
+  <div class="specbox"><p class="specbox-head">スペック</p><table><tbody><tr><th scope="row">メモリ</th><td>4GB</td></tr><tr><th scope="row">価格</th><td>¥20,900（スイッチサイエンス・現行価格）</td></tr></tbody></table></div>
+  <p class="note">Muse のガジェット化を計画中。</p>
+  <div class="card-foot"><a class="link-pill" href="https://www.raspberrypi.com/products/raspberry-pi-4-model-b/" target="_blank" rel="noopener noreferrer">公式スペック ↗</a></div>
+</article>
+<article class="card">
+  <div class="card-top"><div class="card-main">
+    <h3>Even Realities R1</h3>
+    <div class="chips"><span class="chip chip-owned">所有中</span></div>
+    <p class="price">¥41,800</p>
+  </div></div>
+  <div class="specbox"><p class="specbox-head">スペック</p><table><tbody><tr><th scope="row">種別</th><td>スマートリング</td></tr><tr><th scope="row">価格</th><td>¥41,800（公式価格）</td></tr></tbody></table></div>
+  <p class="note">Even G2 用の操作リング。</p>
+  
+</article>
+  </div>
+</section>
+</main>
+</body>
+</html>
