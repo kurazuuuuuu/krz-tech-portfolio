@@ -103,6 +103,7 @@ async function render(source) {
     author: parseAuthor(data.author),
     updated: readUpdated(data.updated),
     draft: ![undefined, null, false].includes(data.draft),
+    pinned: ![undefined, null, false].includes(data.pinned),
     headings,
     html,
     text: htmlToText(html),

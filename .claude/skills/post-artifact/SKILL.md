@@ -48,6 +48,8 @@ tags: [kubernetes, メモ]
 
 公開済みのMarkdown記事の中身を直したときは、frontmatterに `updated: 2026-12-07` の形で直した日を書く（記事ページの公開日の横に「更新 2026.12.07」と出て、OGPの `article:modified_time`・構造化データ・sitemapの更新日にもなる）。公開日より前の日付はビルドエラー。
 
+一覧の上に固定したい記事は frontmatter に `pinned: true` を書く（HTMLは `<meta name="artifacts" content="pinned">`）。固定した記事どうしは新しい順。検索やタグで絞り込んでいる間は固定を外して、ふつうの新しい順に並ぶ。固定はくらずさんに頼まれたときだけ付け外しする。
+
 **HTML**: 1ファイルで動くように作る。`<title>` と `<meta name="description">` が一覧に出る。書き手は `<meta name="artifacts-author" content="ai">`、タグは `<meta name="keywords" content="a, b">`。左上の戻るボタンが作品と重なるときは `<meta name="artifacts-back-offset" content="0 80">` でずらす（右と下が正のpx、各±200まで、既定は0 0）。戻るボタンや画面遷移の動き自体が邪魔な作品だけ `<meta name="artifacts" content="no-back">` を入れる。
 
 **サムネイル**: フォルダ内の `thumbnail.webp` などが最優先で、無ければ記事の最初の画像やHTMLの `og:image` が使われる。どれも無ければ拡張子の大きな表示になり、それも立派な見た目なので無理に作らない。

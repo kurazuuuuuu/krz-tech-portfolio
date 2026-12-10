@@ -68,6 +68,7 @@ async function describeViewer(entry) {
     excerpt: entry.category === "folder" ? `${shown.length}個のファイル` : "",
     tags: [],
     draft: false,
+    pinned: false,
     headings: [],
     html: rendered.join("\n"),
     text: [...shown.map((file) => file.name), ...texts].join(" "),

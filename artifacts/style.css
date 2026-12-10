@@ -934,3 +934,22 @@ time {
     scale: 0.9;
   }
 }
+
+.pinned {
+  display: inline-block;
+  margin-right: 0.25rem;
+  padding: 0 0.6rem;
+  font-family: var(--font-latin);
+  font-size: 0.65rem;
+  font-weight: 700;
+  line-height: 1.6;
+  letter-spacing: 0.06em;
+  color: var(--color-ink);
+  background: var(--color-primary);
+  border: 2px solid var(--color-ink);
+  border-radius: 999px;
+}
+
+.cards.is-filtered .pinned {
+  display: none;
+}

@@ -216,6 +216,27 @@ describe("generateSite", () => {
     }
     expect((await generate(true)).has("secret/index.html")).toBe(true);
   });
+  it("ピン留めした記事を一覧の上に固定し、それ以外は新しい順のまま", async () => {
+    await put("2026-01-01-old.md", `---\nauthor: human\npinned: true\n---\n# old`);
+    await put(
+      "2026-01-02-mid.html",
+      `${HTML_HUMAN}<meta name="artifacts" content="pinned"><title>mid</title>`,
+    );
+    await put("2026-01-03-new.md", `${MD_HUMAN}# new`);
+    await put("2026-01-04-newest.md", `${MD_HUMAN}# newest`);
+    const files = await generate();
+    const index = String(await files.get("index.html")());
+    const cards = [...index.matchAll(/<li data-slug="([^"]+)" data-order="(\d+)"( data-pinned)?/g)];
+    expect(cards.map(([, slug, order, pinned]) => [slug, Number(order), Boolean(pinned)])).toEqual([
+      ["mid", 2, true],
+      ["old", 3, true],
+      ["newest", 0, false],
+      ["new", 1, false],
+    ]);
+    expect(index.match(/class="pinned"/g)).toHaveLength(2);
+    const feed = String(await files.get("feed.xml")());
+    expect(feed.indexOf("/newest/")).toBeLessThan(feed.indexOf("/old/"));
+  });
   it("HTMLは戻るボタン以外そのまま、no-backなら完全にそのまま出す", async () => {
     const plain = `${HTML_HUMAN}<title>a</title><body>x</body>`;
     const optOut = `${HTML_HUMAN}<meta name="artifacts" content="no-back"><p>x`;
