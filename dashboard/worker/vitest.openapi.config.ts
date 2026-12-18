@@ -6,6 +6,7 @@ export default defineConfig({
   resolve: {
     alias: {
       "cloudflare:workers": path.join(import.meta.dirname, "scripts/stubs/cloudflare-workers.ts"),
+      "cloudflare:sockets": path.join(import.meta.dirname, "scripts/stubs/cloudflare-sockets.ts"),
     },
   },
   test: {
