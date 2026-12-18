@@ -845,7 +845,7 @@ export async function retryBuild(
   const now = nowIso();
   await db
     .prepare(
-      "UPDATE publish_events SET build_status = 'pending', attempt = attempt + 1, updated_at = ? WHERE seq = ?",
+      "UPDATE publish_events SET build_status = 'pending', attempt = attempt + 1, build_url = NULL, updated_at = ? WHERE seq = ?",
     )
     .bind(now, seq)
     .run();

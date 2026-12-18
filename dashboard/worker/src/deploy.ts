@@ -30,9 +30,9 @@ export async function dispatchDeploy(env: Env, seq: number, logger: Logger): Pro
       error: serializeError(error),
     });
     await env.DB.prepare(
-      "UPDATE publish_events SET build_status = 'failure', updated_at = ? WHERE seq = ?",
+      "UPDATE publish_events SET build_status = 'failure', build_url = ?, updated_at = ? WHERE seq = ?",
     )
-      .bind(nowIso(), seq)
+      .bind(String(error instanceof Error ? error.message : error).slice(0, 200), nowIso(), seq)
       .run();
   }
 }

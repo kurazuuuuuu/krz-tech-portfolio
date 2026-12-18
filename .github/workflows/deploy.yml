@@ -76,7 +76,7 @@ jobs:
           BUILD_TOKEN: ${{ secrets.BUILD_TOKEN }}
           REQUIRE_CMS_BUILD: "true"
         run: |
-          BUILD_API_ORIGIN="$API_ORIGIN" vp build
+          BUILD_API_ORIGIN="$API_ORIGIN" BUILD_SEQ="$TARGET_SEQ" vp build
           pnpm --filter @krz/dashboard-web build
 
       - name: Set up Docker Buildx

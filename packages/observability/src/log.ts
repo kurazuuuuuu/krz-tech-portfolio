@@ -136,7 +136,7 @@ function allowedFields(event: string, fields: Record<string, unknown>): Record<s
     return out;
   }
   if (event === "build") {
-    for (const key of ["seq", "status", "attempt"]) {
+    for (const key of ["seq", "status", "attempt", "error"]) {
       if (fields[key] !== undefined) out[key] = fields[key];
     }
     return out;
