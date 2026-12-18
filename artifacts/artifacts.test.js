@@ -237,7 +237,7 @@ describe("generateSite", () => {
     const feed = String(await files.get("feed.xml")());
     expect(feed.indexOf("/newest/")).toBeLessThan(feed.indexOf("/old/"));
   });
-  it("HTMLは戻るボタン以外そのまま、no-backなら完全にそのまま出す", async () => {
+  it("HTMLは戻るボタン以外そのまま、no-backなら戻るボタンなしで計測スクリプトだけ入れる", async () => {
     const plain = `${HTML_HUMAN}<title>a</title><body>x</body>`;
     const optOut = `${HTML_HUMAN}<meta name="artifacts" content="no-back"><p>x`;
     await put("2026-01-01-a.html", plain);
@@ -245,9 +245,31 @@ describe("generateSite", () => {
     const files = await generate();
     const output = await files.get("a/index.html")();
     expect(output).toContain("back.js");
+    expect(output).toContain("track.js");
     expect(output).toMatch(/^<meta .*<style>.*back\.js" data-x="0" data-y="0"><\/script>/);
     expect(output.endsWith(plain)).toBe(true);
-    expect(await files.get("b/index.html")()).toBe(optOut);
+    const noBack = await files.get("b/index.html")();
+    expect(noBack).not.toContain("back.js");
+    expect(noBack).toContain("track.js");
+    expect(noBack.endsWith(optOut)).toBe(true);
+  });
+
+  it("記事ブロックに計測属性を付け、HTML記事はmain直下のsectionを計測単位にする", async () => {
+    await put("2026-01-01-a.md", `${MD_HUMAN}# Title\n\n段落\n\n\`\`\`js\nconst x = 1\n\`\`\`\n`);
+    const htmlSource = `${HTML_HUMAN}<title>Gear</title><main class="wrap"><section aria-label="Computer"><article class="card"><p>x</p></article></section><section aria-label="Audio"><p>y</p></section></main>`;
+    await put("2026-01-02-gear/index.html", htmlSource);
+    const files = await generate();
+    const article = await files.get("a/index.html")();
+    expect(article).toContain("data-read-block=");
+    expect(article).toContain('data-read-kind="paragraph"');
+    expect(article).toContain('data-read-kind="code"');
+    expect(article).toContain("track.js");
+    expect(article).toContain('data-read-site="artifacts"');
+    expect(article).toContain('data-read-page="a"');
+    const html = await files.get("gear/index.html")();
+    expect(html).toContain('data-read-block="section:Computer:0:');
+    expect(html).toContain('data-read-label="Audio"');
+    expect(html).toContain('data-read-site="artifacts"');
   });
   it("画像からサムネイルを作る", async () => {
     const png = await sharp({ create: { width: 40, height: 90, channels: 3, background: "red" } })

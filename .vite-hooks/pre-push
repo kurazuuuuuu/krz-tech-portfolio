@@ -1,1 +1,7 @@
-vp build
+vp check
+pnpm install --frozen-lockfile
+pnpm -r --if-present typecheck
+pnpm openapi
+git diff --exit-code packages/api
+vp test
+pnpm test:workers

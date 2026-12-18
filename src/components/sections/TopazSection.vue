@@ -1,5 +1,12 @@
 <template>
-  <section id="topaz" class="topaz">
+  <section
+    id="topaz"
+    class="topaz"
+    data-read-block="section:topaz"
+    data-read-label="Topa'z"
+    data-read-kind="section"
+    data-read-chars="0"
+  >
     <div class="container">
       <SectionHeading number="04" en="TOPA'Z" ja="Topa'z 掲載作品" />
 

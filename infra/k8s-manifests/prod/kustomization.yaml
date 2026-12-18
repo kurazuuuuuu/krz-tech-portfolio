@@ -6,4 +6,3 @@ resources:
 images:
   - name: ghcr.io/kurazuuuuuu/krz-tech-portfolio
     digest: sha256:4b6fe588f47ed9fe102603ebc3c3a09ea36d96f30b83c871cb47f62b4e6047c0
-    newTag: latest

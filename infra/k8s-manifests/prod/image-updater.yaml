@@ -14,7 +14,10 @@ spec:
     - namePattern: krz-tech-portfolio
       commonUpdateSettings:
         updateStrategy: digest
+        forceUpdate: true
+        ignoreTags:
+          - latest
         pullSecret: pullsecret:argocd/ghcr-registry-secret
       images:
         - alias: krz-tech-portfolio
-          imageName: ghcr.io/kurazuuuuuu/krz-tech-portfolio:latest
+          imageName: ghcr.io/kurazuuuuuu/krz-tech-portfolio:main

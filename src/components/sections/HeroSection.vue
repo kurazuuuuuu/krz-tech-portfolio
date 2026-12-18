@@ -1,5 +1,14 @@
 <template>
-  <section id="hero" ref="root" class="hero" :class="{ 'is-started': introDone }">
+  <section
+    id="hero"
+    ref="root"
+    class="hero"
+    :class="{ 'is-started': introDone }"
+    data-read-block="section:hero"
+    data-read-label="Hero"
+    data-read-kind="section"
+    data-read-chars="0"
+  >
     <div class="hero-deco" aria-hidden="true">
       <div class="hero-band-wrap">
         <div class="hero-band"><i class="hero-band-fill"></i></div>

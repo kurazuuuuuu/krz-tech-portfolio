@@ -1,5 +1,12 @@
 <template>
-  <section id="skills" class="skills">
+  <section
+    id="skills"
+    class="skills"
+    data-read-block="section:skills"
+    data-read-label="Skills"
+    data-read-kind="section"
+    data-read-chars="0"
+  >
     <div class="container">
       <SectionHeading number="02" en="SKILLS" ja="技術領域" />
 

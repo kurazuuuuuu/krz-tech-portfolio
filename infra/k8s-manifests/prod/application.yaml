@@ -9,7 +9,7 @@ spec:
   project: default
   source:
     repoURL: https://github.com/kurazuuuuuu/krz-tech-portfolio
-    path: k8s-manifests
+    path: infra/k8s-manifests/prod
     targetRevision: main
     kustomize: {}
   destination:

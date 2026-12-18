@@ -1,5 +1,5 @@
 <template>
-  <main ref="root">
+  <main ref="root" data-read-site="portfolio" data-read-page="/" data-read-content-hash="">
     <HeroSection :intro-done="introDone" />
     <ProfileSection />
     <SkillsSection />

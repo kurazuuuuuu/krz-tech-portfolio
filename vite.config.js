@@ -7,7 +7,29 @@ export default defineConfig({
   staged: {
     "*": "vp check --fix",
   },
-  fmt: { ignorePatterns: ["content/artifacts/**"] },
-  lint: { ignorePatterns: ["content/artifacts/**"] },
+  fmt: {
+    ignorePatterns: [
+      "content/artifacts/**",
+      "packages/api/openapi.json",
+      "packages/api/src/schema.ts",
+    ],
+  },
+  lint: {
+    ignorePatterns: [
+      "content/artifacts/**",
+      "packages/api/openapi.json",
+      "packages/api/src/schema.ts",
+    ],
+  },
   plugins: [vue(), artifacts(), topPageMarkdown()],
+  test: {
+    exclude: [
+      "**/node_modules/**",
+      "dashboard/**",
+      "ingest/**",
+      "packages/**",
+      "dist/**",
+      "dist-artifacts/**",
+    ],
+  },
 });

@@ -17,7 +17,7 @@ spec:
         - name: ghcr-registry-secret
       containers:
         - name: krz-tech-portfolio
-          image: ghcr.io/kurazuuuuuu/krz-tech-portfolio:latest
+          image: ghcr.io/kurazuuuuuu/krz-tech-portfolio:main
           imagePullPolicy: Always
           ports:
             - containerPort: 80

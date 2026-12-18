@@ -79,7 +79,9 @@ function page(
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Doto:ROND,wght@0..100,100..900&family=Zen+Maru+Gothic:wght@500;700;900&family=Poppins:wght@400;600;700&display=swap" />
     <link rel="stylesheet" href="${site.assets}/style.css" />
     ${headScript ? `<script src="${site.assets}/${headScript}"></script>` : ""}
-    ${script ? `<script type="module" src="${site.assets}/${script}"></script>` : ""}
+    ${(Array.isArray(script) ? script : script ? [script] : [])
+      .map((name) => `<script type="module" src="${site.assets}/${name}"></script>`)
+      .join("\n    ")}
   </head>
   <body>
 ${body}
@@ -250,9 +252,9 @@ export function articlePage(site, entry, around) {
     path: pathOf(entry),
     socialTags: entrySocialTags(entry),
     headTags: entry.category === "md" ? markdownHeadTags(entry) : "",
-    script: "article.js",
+    script: ["article.js", "track.js"],
     body: `<nav class="topbar inner">${backLink("/", "一覧に戻る")}</nav>
-<main data-mermaid="${site.mermaid}">
+<main data-mermaid="${site.mermaid}" data-read-site="artifacts" data-read-page="${escapeHtml(entry.slug)}" data-read-content-hash="${escapeHtml(entry.contentHash ?? "")}">
   <article class="sheet">
     <header>
       ${time(entry.date)} ${updatedBadge(entry)} ${authorBadge(entry)} ${draftBadge(entry)}

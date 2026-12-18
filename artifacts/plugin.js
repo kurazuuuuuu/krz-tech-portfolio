@@ -1,5 +1,6 @@
 import { mkdir, rm, writeFile } from "node:fs/promises";
 import { dirname, extname, join } from "node:path";
+import { renderRedirectMap, fetchCmsBundle, materializeBundle } from "./cms-source.js";
 import { generateSite } from "./site.js";
 
 const CONTENT_TYPES = {
@@ -94,7 +95,42 @@ export function artifacts() {
     },
     async closeBundle() {
       if (config.command !== "build") return;
-      await writeSite(await generate(false), join(config.root, "dist-artifacts"));
+      const token = process.env.BUILD_TOKEN;
+      const apiOrigin = process.env.BUILD_API_ORIGIN;
+      const requireCms = process.env.REQUIRE_CMS_BUILD === "true";
+      if (requireCms && (!token || !apiOrigin || !process.env.BUILD_SEQ)) {
+        throw new Error(
+          "artifacts: 本番ビルドには BUILD_TOKEN・BUILD_API_ORIGIN・BUILD_SEQ が必要です（CMS の公開スナップショットを取得できません）",
+        );
+      }
+      let contentDirectory = join(config.root, "content/artifacts");
+      let redirects = [];
+      let cleanup = async () => {};
+      if (token && apiOrigin) {
+        // 本番ビルドはビルド用 API の公開スナップショットだけを使う（下書きは含まれない）
+        const { bundle, fetchBinary } = await fetchCmsBundle({
+          apiOrigin,
+          token,
+          seq: process.env.BUILD_SEQ,
+        });
+        const materialized = await materializeBundle(bundle, { fetchBinary });
+        contentDirectory = materialized.directory;
+        redirects = bundle.redirects ?? [];
+        cleanup = materialized.cleanup;
+      }
+      try {
+        const files = await generateSite({
+          root: config.root,
+          content: contentDirectory,
+          includeDrafts: false,
+          redirects,
+        });
+        const outputDirectory = join(config.root, "dist-artifacts");
+        await writeSite(files, outputDirectory);
+        await writeFile(join(outputDirectory, "redirects.map"), renderRedirectMap(redirects));
+      } finally {
+        await cleanup();
+      }
     },
   };
 }

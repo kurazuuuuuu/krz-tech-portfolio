@@ -6,7 +6,7 @@ import { requireAuthors } from "./author.js";
 import { collectEntries } from "./entries.js";
 import { describeEntry } from "./describe.js";
 import { renderFooterLinks } from "./footerLinks.js";
-import { injectAtHeadStart } from "./html.js";
+import { escapeHtml, injectAtHeadStart } from "./html.js";
 import { absolutizeLinks } from "./markdownSource.js";
 import {
   renderEntryShareImage,
@@ -36,7 +36,7 @@ import {
 
 const SEARCH_TEXT_LIMIT = 20_000;
 const FULLSCREEN_MORPH = `${NAVIGATION_TRANSITION}<style>::view-transition{pointer-events:none}::view-transition-group(sheet){animation-duration:.65s;animation-timing-function:cubic-bezier(.45,0,.15,1)}::view-transition-group(home){z-index:1;animation-duration:.65s}::view-transition-image-pair(sheet){overflow:clip}::view-transition-old(sheet),::view-transition-new(sheet){height:100%;object-fit:cover;object-position:top}</style><script>for(const type of["pageswap","pagereveal"])addEventListener(type,({viewTransition})=>{if(!viewTransition)return;const{style}=document.documentElement,reset=()=>{style.viewTransitionName=""};style.viewTransitionName="sheet";viewTransition.finished.then(reset,reset)})</script>`;
-const CLIENT_SCRIPTS = ["index.js", "filter.js", "morph.js", "article.js", "back.js"];
+const CLIENT_SCRIPTS = ["index.js", "filter.js", "morph.js", "article.js", "back.js", "track.js"];
 
 async function loadAssets(root, entries) {
   const contents = new Map();
@@ -88,18 +88,60 @@ async function describe(entry) {
   }
 }
 
-function publishHtml(site, entry) {
-  const { source, backButton, backOffset } = entry;
-  if (!backButton) return source;
-  const socialTags = renderSocialTags(missingSocialTags(entry));
-  const backScript = `<script src="${site.assets}/back.js" data-x="${backOffset.x}" data-y="${backOffset.y}"></script>`;
-  return injectAtHeadStart(
-    source,
-    '<meta charset="utf-8" />' + socialTags + FULLSCREEN_MORPH + backScript,
+function hashLabel(text) {
+  let hash = 0x811c9dc5;
+  for (let index = 0; index < text.length; index++) {
+    hash ^= text.charCodeAt(index);
+    hash = Math.imul(hash, 0x01000193) >>> 0;
+  }
+  return hash.toString(16).padStart(8, "0").slice(0, 6);
+}
+
+// HTML 記事は <main> 直下の <section> を計測単位にする（.prose が無いため）。
+function instrumentHtml(source, slug, contentHash = "") {
+  let counter = 0;
+  const instrumentSections = (fragment) =>
+    fragment.replace(/<section\b([^>]*)>/gi, (match, attrs) => {
+      if (/\bdata-read-block\s*=/.test(attrs)) return match;
+      const aria = /aria-label\s*=\s*(?:"([^"]*)"|'([^']*)')/i.exec(attrs);
+      const label =
+        (aria?.[1] ?? aria?.[2] ?? `Section ${counter + 1}`).trim() || `Section ${counter + 1}`;
+      const index = counter++;
+      const id = `section:${label}:${index}:${hashLabel(label)}`.slice(0, 120);
+      const safeLabel = escapeHtml(label);
+      return `<section${attrs} data-read-block="${escapeHtml(id)}" data-read-label="${safeLabel}" data-read-kind="section" data-read-chars="0">`;
+    });
+  const withMainAttrs = (open, attrs) =>
+    /\bdata-read-site\s*=/.test(attrs)
+      ? open
+      : `<main${attrs} data-read-site="artifacts" data-read-page="${escapeHtml(slug)}" data-read-content-hash="${escapeHtml(String(contentHash))}">`;
+  const mainPattern = /(<main\b([^>]*)>)([\s\S]*?)(<\/main>)/i;
+  if (mainPattern.test(source)) {
+    return source.replace(mainPattern, (match, open, attrs, inner, close) => {
+      return `${withMainAttrs(open, attrs)}${instrumentSections(inner)}${close}`;
+    });
+  }
+  return instrumentSections(
+    source.replace(/<main\b([^>]*)>/i, (match, attrs) => withMainAttrs(match, attrs)),
   );
 }
 
-export async function generateSite({ root, content, includeDrafts }) {
+function publishHtml(site, entry) {
+  const { source, backButton, backOffset } = entry;
+  const instrumented = instrumentHtml(source, entry.slug, entry.contentHash ?? "");
+  const head = ['<meta charset="utf-8" />'];
+  if (backButton) {
+    head.push(
+      renderSocialTags(missingSocialTags(entry)),
+      FULLSCREEN_MORPH,
+      `<script src="${site.assets}/back.js" data-x="${backOffset.x}" data-y="${backOffset.y}"></script>`,
+    );
+  }
+  head.push(`<script type="module" src="${site.assets}/track.js"></script>`);
+  return injectAtHeadStart(instrumented, head.join(""));
+}
+
+export async function generateSite({ root, content, includeDrafts, redirects = [] }) {
   const described = await Promise.all((await collectEntries(content)).map(describe));
   const entries = described.filter((entry) => includeDrafts || !entry.draft);
   requireAuthors(entries);
@@ -121,7 +163,7 @@ export async function generateSite({ root, content, includeDrafts }) {
   };
 
   for (const [name, body] of assets.contents) add(`${assets.directory}/${name}`, () => body);
-  if (entries.some((entry) => entry.html?.includes('<pre class="mermaid">'))) {
+  if (entries.some((entry) => entry.html?.includes('<pre class="mermaid"'))) {
     for (const [path, produce] of await mermaidFiles(root, mermaidDirectory)) add(path, produce);
   }
   add("favicon.ico", () => readFile(join(root, "public/img/favicon.ico")));
@@ -151,6 +193,19 @@ export async function generateSite({ root, content, includeDrafts }) {
           : renderEntryShareImage(root, entry),
       );
     }
+  }
+  for (const redirect of redirects) {
+    const from = String(redirect.from ?? "");
+    const to = String(redirect.to ?? "");
+    if (!from || !to || from.includes("/") || to.includes("/") || from.startsWith(".")) continue;
+    if (entries.some((entry) => entry.slug === from)) continue;
+    if (files.has(`${from}/index.html`)) continue;
+    const target = `/${to}/`;
+    add(
+      `${from}/index.html`,
+      () =>
+        `<!doctype html><html lang="ja"><head><meta charset="utf-8" /><meta http-equiv="refresh" content="0; url=${target}" /><link rel="canonical" href="https://artifacts.krz-tech.net${target}" /><title>Moved</title></head><body><p>このページは <a href="${target}">${target}</a> に移動しました。</p></body></html>\n`,
+    );
   }
   return files;
 }

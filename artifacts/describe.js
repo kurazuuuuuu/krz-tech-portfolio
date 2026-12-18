@@ -1,5 +1,5 @@
 import { readFile, stat } from "node:fs/promises";
-import { posix } from "node:path";
+import { dirname, join, posix } from "node:path";
 import { encodePath, escapeHtml, htmlToText, isRemote, readHtmlMetadata } from "./html.js";
 import { renderCode, renderMarkdown } from "./markdown.js";
 
@@ -86,10 +86,17 @@ export async function describeEntry(entry) {
   if (page.updated && page.updated < entry.date) {
     throw new Error(`updated (${page.updated}) が公開日 (${entry.date}) より前です`);
   }
+  let contentHash;
+  try {
+    contentHash = (await readFile(join(dirname(entry.main.path), ".content-hash"), "utf8")).trim();
+  } catch {
+    contentHash = undefined;
+  }
   return {
     ...entry,
     ...page,
     title: page.title || entry.slug,
     thumbnail: findThumbnail(entry, page.image),
+    ...(contentHash ? { contentHash } : {}),
   };
 }

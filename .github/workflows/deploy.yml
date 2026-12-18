@@ -1,0 +1,165 @@
+name: Deploy
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      seq:
+        description: Publish sequence to deploy (empty uses the latest snapshot)
+        required: false
+        type: string
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  packages: write
+  actions: read
+
+env:
+  API_ORIGIN: https://api.krz-tech.net
+  IMAGE: ghcr.io/${{ github.repository }}
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          ref: ${{ github.event_name == 'workflow_dispatch' && 'main' || github.ref }}
+
+      - name: Resolve target seq
+        env:
+          BUILD_TOKEN: ${{ secrets.BUILD_TOKEN }}
+          REQUESTED_SEQ: ${{ inputs.seq }}
+        run: |
+          set -euo pipefail
+          if [ -z "${BUILD_TOKEN:-}" ]; then
+            echo "BUILD_TOKEN secret is required in the production environment" >&2
+            exit 1
+          fi
+          if [ -n "${REQUESTED_SEQ:-}" ]; then
+            TARGET_SEQ="$REQUESTED_SEQ"
+          else
+            TARGET_SEQ="$(curl -fsS -H "Authorization: Bearer $BUILD_TOKEN" "$API_ORIGIN/api/build/bundle" | python3 -c 'import json,sys; print(json.load(sys.stdin)["seq"])')"
+          fi
+          echo "TARGET_SEQ=$TARGET_SEQ" >> "$GITHUB_ENV"
+          echo "Building publish seq $TARGET_SEQ"
+
+      - name: Report running
+        env:
+          BUILD_CALLBACK_TOKEN: ${{ secrets.BUILD_CALLBACK_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -n "${BUILD_CALLBACK_TOKEN:-}" ] && [ -n "${TARGET_SEQ:-}" ]; then
+            curl -fsS -X POST "$API_ORIGIN/api/build/events/$TARGET_SEQ/status" \
+              -H "Authorization: Bearer $BUILD_CALLBACK_TOKEN" -H "Content-Type: application/json" \
+              -d '{"status":"running"}' || true
+          fi
+
+      - name: Set up Vite+
+        uses: voidzero-dev/setup-vp@v1.22.0
+        with:
+          run-install: |
+            args: ["--frozen-lockfile"]
+          cache: true
+          cache-dependency-path: pnpm-lock.yaml
+
+      - name: Build from CMS snapshot
+        env:
+          BUILD_TOKEN: ${{ secrets.BUILD_TOKEN }}
+          REQUIRE_CMS_BUILD: "true"
+        run: |
+          BUILD_API_ORIGIN="$API_ORIGIN" vp build
+          pnpm --filter @krz/dashboard-web build
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build Docker image (with GHA cache)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true
+          tags: |
+            ${{ env.IMAGE }}:${{ github.sha }}
+            ${{ env.IMAGE }}:main
+            ${{ github.event_name == 'release' && format('{0}:{1}', env.IMAGE, github.ref_name) || format('{0}:{1}', env.IMAGE, github.sha) }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Verify seq is still the latest before pushing
+        id: verify
+        env:
+          BUILD_TOKEN: ${{ secrets.BUILD_TOKEN }}
+          BUILD_CALLBACK_TOKEN: ${{ secrets.BUILD_CALLBACK_TOKEN }}
+        run: |
+          set -euo pipefail
+          latest="$(curl -fsS -H "Authorization: Bearer $BUILD_TOKEN" "$API_ORIGIN/api/build/bundle" | python3 -c 'import json,sys; print(json.load(sys.stdin)["seq"])')"
+          if [ "$latest" != "$TARGET_SEQ" ]; then
+            echo "Publish seq $TARGET_SEQ is stale (latest is $latest). Skipping push."
+            echo "stale=true" >> "$GITHUB_OUTPUT"
+            if [ -n "${BUILD_CALLBACK_TOKEN:-}" ]; then
+              curl -fsS -X POST "$API_ORIGIN/api/build/events/$TARGET_SEQ/status" \
+                -H "Authorization: Bearer $BUILD_CALLBACK_TOKEN" -H "Content-Type: application/json" \
+                -d '{"status":"cancelled"}' || true
+            fi
+            exit 0
+          fi
+          echo "stale=false" >> "$GITHUB_OUTPUT"
+
+      - name: Login to GitHub Container Registry
+        if: steps.verify.outputs.stale != 'true'
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+
+      - name: Push immutable tag first, then :main
+        if: steps.verify.outputs.stale != 'true'
+        run: |
+          set -euo pipefail
+          docker push "$IMAGE:${{ github.sha }}"
+          if [ "${{ github.event_name }}" = "release" ]; then
+            docker push "$IMAGE:${{ github.ref_name }}"
+          fi
+          docker push "$IMAGE:main"
+
+      - name: Report success
+        if: success() && steps.verify.outputs.stale != 'true'
+        env:
+          BUILD_CALLBACK_TOKEN: ${{ secrets.BUILD_CALLBACK_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -n "${BUILD_CALLBACK_TOKEN:-}" ] && [ -n "${TARGET_SEQ:-}" ]; then
+            curl -fsS -X POST "$API_ORIGIN/api/build/events/$TARGET_SEQ/status" \
+              -H "Authorization: Bearer $BUILD_CALLBACK_TOKEN" -H "Content-Type: application/json" \
+              -d '{"status":"success"}' || true
+          fi
+
+      - name: Report failure
+        if: failure()
+        env:
+          BUILD_CALLBACK_TOKEN: ${{ secrets.BUILD_CALLBACK_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -n "${BUILD_CALLBACK_TOKEN:-}" ] && [ -n "${TARGET_SEQ:-}" ]; then
+            curl -fsS -X POST "$API_ORIGIN/api/build/events/$TARGET_SEQ/status" \
+              -H "Authorization: Bearer $BUILD_CALLBACK_TOKEN" -H "Content-Type: application/json" \
+              -d '{"status":"failure"}' || true
+          fi
+
+      - name: Report cancelled
+        if: cancelled()
+        env:
+          BUILD_CALLBACK_TOKEN: ${{ secrets.BUILD_CALLBACK_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -n "${BUILD_CALLBACK_TOKEN:-}" ] && [ -n "${TARGET_SEQ:-}" ]; then
+            curl -fsS -X POST "$API_ORIGIN/api/build/events/$TARGET_SEQ/status" \
+              -H "Authorization: Bearer $BUILD_CALLBACK_TOKEN" -H "Content-Type: application/json" \
+              -d '{"status":"cancelled"}' || true
+          fi

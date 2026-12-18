@@ -6,7 +6,12 @@
     "build": "vp build",
     "preview": "vp preview",
     "prepare": "vp config",
-    "sync:topaz": "node scripts/sync-topaz.mjs"
+    "sync:topaz": "node scripts/sync-topaz.mjs",
+    "openapi": "pnpm --filter @krz/dashboard-worker openapi && pnpm --filter @krz/api generate",
+    "test": "vp test",
+    "test:workers": "pnpm --filter @krz/dashboard-worker test && pnpm --filter @krz/ingest-worker test",
+    "test:ingest": "pnpm --filter @krz/ingest-worker test",
+    "typecheck": "pnpm -r --if-present typecheck"
   },
   "dependencies": {
     "@sparkjsdev/spark": "^2.4.0",

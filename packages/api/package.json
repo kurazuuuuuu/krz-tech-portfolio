@@ -1,0 +1,21 @@
+{
+  "name": "@krz/api",
+  "private": true,
+  "description": "krz-tech CMS / agent API の OpenAPI 定義と型付きクライアント。openapi.json は dashboard/worker の Zod スキーマから生成する",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./openapi.json": "./openapi.json"
+  },
+  "scripts": {
+    "generate": "openapi-typescript openapi.json -o src/schema.ts",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "openapi-fetch": "^0.17.0"
+  },
+  "devDependencies": {
+    "openapi-typescript": "^7.13.0",
+    "typescript": "^5.9.3"
+  }
+}

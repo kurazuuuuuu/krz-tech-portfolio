@@ -1,5 +1,12 @@
 <template>
-  <section id="profile" class="profile">
+  <section
+    id="profile"
+    class="profile"
+    data-read-block="section:profile"
+    data-read-label="Profile"
+    data-read-kind="section"
+    data-read-chars="0"
+  >
     <div class="container">
       <SectionHeading number="01" en="PROFILE" ja="プロフィール" />
 

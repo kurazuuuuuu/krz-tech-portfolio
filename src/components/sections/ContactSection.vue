@@ -1,5 +1,12 @@
 <template>
-  <section id="contact" class="contact">
+  <section
+    id="contact"
+    class="contact"
+    data-read-block="section:contact"
+    data-read-label="Contact"
+    data-read-kind="section"
+    data-read-chars="0"
+  >
     <div class="container">
       <SectionHeading number="05" en="CONTACT" ja="お問い合わせ" />
 
